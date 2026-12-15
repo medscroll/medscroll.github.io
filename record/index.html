@@ -2,18 +2,23 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CoursNote">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>CoursNote — Relais Étudiant</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-180.png">
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --line:#334155;
             --primary:#2563eb; --danger:#dc2626; --success:#047857; --grey:#475569; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
-    body { background:var(--bg); color:var(--text); padding:16px; max-width:600px; margin:0 auto; }
+    body { background:var(--bg); color:var(--text); max-width:600px; margin:0 auto;
+           padding:calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
+                   calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px)); }
     header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
     h1 { font-size:1.25rem; }
     h2 { font-size:1rem; margin-bottom:10px; }
@@ -22,7 +27,7 @@
     input[type=text], select, textarea {
       width:100%; padding:12px; border-radius:10px; border:1px solid var(--line);
       background:var(--bg); color:var(--text); font-size:1rem; margin-bottom:10px; }
-    textarea { height:280px; line-height:1.5; resize:vertical; font-size:.95rem; }
+    textarea { height:280px; line-height:1.5; resize:vertical; font-size:1rem; }
     .row { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; margin-bottom:8px; }
     button, .btn { border:none; border-radius:10px; padding:13px 8px; font-size:.9rem; font-weight:600;
       cursor:pointer; color:#fff; background:var(--grey); text-align:center; width:100%; }
@@ -37,6 +42,7 @@
     .rec { border-top:1px solid var(--line); padding:10px 0; font-size:.9rem; overflow-wrap:anywhere; }
     .rec .row { margin:8px 0 0; } .rec button { padding:8px 4px; font-size:.8rem; }
     audio { width:100%; margin-top:8px; }
+    #installBox p { font-size:.9rem; line-height:1.4; margin-bottom:10px; }
     [hidden] { display:none !important; }
   </style>
 </head>
@@ -45,6 +51,12 @@
     <h1>CoursNote PWA</h1>
     <span class="badge" id="netStatus"></span>
   </header>
+
+  <section class="card" id="installBox" hidden>
+    <p id="installText"></p>
+    <button id="btnInstall" class="blue" hidden>Installer l'application</button>
+    <button id="btnHideInstall" style="margin-top:8px">Plus tard</button>
+  </section>
 
   <section class="card">
     <h2>1. Modèle de transcription</h2>
@@ -467,7 +479,9 @@ function tick() {
   $('timer').textContent = fmt(elapsed);
   if (full) say('Stockage plein : arrêtez et exportez.');
   else if (elapsed > 8000 && average < 0.006) say('Son très faible : rapprochez le téléphone du baffle.');
-  else say('Enregistrement en cours. Gardez l\'application ouverte.');
+  else say(IOS && !wakeLock
+    ? 'Enregistrement en cours. L\'écran peut s\'éteindre : réglez Verrouillage auto sur « Jamais » (Réglages, Luminosité et affichage).'
+    : 'Enregistrement en cours. Gardez l\'écran allumé et l\'application ouverte.');
   if (segTime > 29000 || (segTime > 18000 && rms < Math.max(0.004, average * 0.5))) {
     const old = segRec;
     startSegment();
@@ -728,7 +742,13 @@ let beforeClean = '';
 $('btnStart').onclick = start;
 $('btnPause').onclick = pause;
 $('btnStop').onclick = stop;
-$('btnModel').onclick = () => { if (modelState !== 'ready') loadModel(); };
+$('btnModel').onclick = async () => {
+  if (modelState === 'ready') return;
+  if (IOS && !INSTALLED && !(await isCached($('modelSelect').value).catch(() => false))
+      && !confirm('Vous êtes dans Safari : le modèle téléchargé ici ne sera pas disponible dans l\'application installée sur l\'écran d\'accueil.\n\n'
+        + 'Installez d\'abord l\'application, puis téléchargez le modèle depuis son icône.\n\nTélécharger quand même ici ?')) return;
+  loadModel();
+};
 $('modelSelect').onchange = async () => {
   dropWorker('changement de modèle');
   $('modelBar').hidden = true;
@@ -775,6 +795,40 @@ $('btnSummary').onclick = () => {
 $('btnExportSum').onclick = () => exportText($('summaryArea').value, ' resume');
 $('btnShareSum').onclick = () => share($('summaryArea').value, ' resume');
 
+/* ---------- Installation (iPhone : manuelle ; Android : bouton) ---------- */
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const INSTALLED = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let installEvent = null;
+function showInstall() {
+  let later = false;
+  try { later = localStorage.getItem('installLater') === '1'; } catch (e) {}
+  const box = $('installBox');
+  box.hidden = true;
+  if (INSTALLED || later) return;
+  if (IOS) {
+    $('installText').textContent = 'Installer sur iPhone : touchez le bouton Partager (carré avec une flèche), puis « Sur l\'écran d\'accueil ». '
+      + 'Ouvrez ensuite l\'application depuis son icône et téléchargez le modèle à ce moment-là : Safari et l\'application installée ne partagent pas leurs fichiers.';
+    box.hidden = false;
+  } else if (installEvent) {
+    $('installText').textContent = 'Installez l\'application pour l\'utiliser hors ligne, comme une application normale.';
+    $('btnInstall').hidden = false;
+    box.hidden = false;
+  }
+}
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; showInstall(); });
+addEventListener('appinstalled', () => { installEvent = null; $('installBox').hidden = true; });
+$('btnInstall').onclick = async () => {
+  if (!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice.catch(() => {});
+  installEvent = null;
+  $('installBox').hidden = true;
+};
+$('btnHideInstall').onclick = () => {
+  $('installBox').hidden = true;
+  try { localStorage.setItem('installLater', '1'); } catch (e) {}
+};
+
 const net = () => { $('netStatus').textContent = navigator.onLine ? 'En ligne' : 'Hors ligne'; };
 addEventListener('online', net);
 addEventListener('offline', net);
@@ -782,6 +836,7 @@ addEventListener('beforeunload', (e) => { if (recording) e.preventDefault(); });
 
 (async () => {
   net();
+  showInstall();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   try { db = await openDB(); } catch (e) {
     $('btnStart').disabled = true;

@@ -1,6 +1,6 @@
-const APP = 'coursnote-app-v3';
+const APP = 'coursnote-app-v4';
 const CDN = 'coursnote-cdn-v2';   // moteur de transcription, gardé pour le hors ligne
-const SHELL = ['./', 'index.html', 'worker.js', 'manifest.json', 'icon.svg'];
+const SHELL = ['./', 'index.html', 'worker.js', 'manifest.json', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(APP).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
