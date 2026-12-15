@@ -1,4 +1,4 @@
-const APP = 'coursnote-app-v2';
+const APP = 'coursnote-app-v3';
 const CDN = 'coursnote-cdn-v2';   // moteur de transcription, gardé pour le hors ligne
 const SHELL = ['./', 'index.html', 'worker.js', 'manifest.json', 'icon.svg'];
 
