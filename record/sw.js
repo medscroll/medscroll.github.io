@@ -1,6 +1,7 @@
-const APP = 'coursnote-app-v5';
+const APP = 'coursnote-app-v6';
 const CDN = 'coursnote-cdn-v2';        // moteur de transcription, gardé pour le hors ligne
 const INBOX = 'inbox-medscroll';       // fichiers reçus par « Partager vers CoursNote »
+const FLAGS = 'flag-mt';               // présence d'une entrée = mode multi-cœurs demandé
 const SHELL = ['./', 'index.html', 'style.css', 'config.js', 'medscroll.js', 'app.js', 'worker.js', 'manifest.json',
   'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 // Toujours relu sur le réseau : on doit pouvoir changer l'annonce à tout moment
@@ -19,6 +20,31 @@ self.addEventListener('activate', (e) => {
       .then(() => self.clients.claim()),
   );
 });
+
+/* Multi-cœurs : le calcul en parallèle exige une page « isolée » (en-têtes COOP et COEP).
+   GitHub Pages ne permet pas de les définir, donc on les ajoute ici, aux réponses de notre propre site,
+   et seulement si l'interrupteur de Réglages est allumé. Le choix est gardé dans un cache pour survivre
+   à l'arrêt du service worker. */
+let mt = null;
+async function mtOn() {
+  if (mt === null) mt = await caches.has(FLAGS);
+  return mt;
+}
+async function mtSet(on) {
+  mt = !!on;
+  if (on) await (await caches.open(FLAGS)).put('on', new Response('1'));
+  else await caches.delete(FLAGS);
+}
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'mt') e.waitUntil(mtSet(e.data.on));
+});
+function isolate(res) {
+  if (!res || res.status === 0 || res.type === 'opaque' || res.type === 'opaqueredirect' || res.status === 101) return res;
+  const headers = new Headers(res.headers);
+  headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+  headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
 
 // Un fichier partagé depuis une autre application arrive en POST : on le met de côté puis on ouvre l'application
 async function receive(request) {
@@ -42,9 +68,13 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const isCdn = url.hostname === 'cdn.jsdelivr.net';
   if (!isCdn && url.origin !== self.location.origin) return;   // modèles et statistiques : pas de cache ici
+  const own = !isCdn;
   if (LIVE.some((f) => url.pathname.endsWith('/' + f))) return; // réseau seul
 
   e.respondWith((async () => {
+    // Lien de secours : ouvrir l'application avec ?mt=0 coupe le multi-cœurs, quoi qu'il arrive
+    if (e.request.mode === 'navigate' && url.searchParams.get('mt') === '0') await mtSet(false);
+    const iso = own && (await mtOn());
     const cache = await caches.open(isCdn ? CDN : APP);
     const hit = await cache.match(e.request, { ignoreSearch: !isCdn });
     if (hit && isCdn) return hit;
@@ -52,7 +82,8 @@ self.addEventListener('fetch', (e) => {
       if (res.ok) e.waitUntil(cache.put(e.request, res.clone()));
       return res;
     });
-    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
-    return net;
+    if (hit) { e.waitUntil(net.catch(() => {})); return iso ? isolate(hit) : hit; }
+    const res = await net;
+    return iso ? isolate(res) : res;
   })());
 });

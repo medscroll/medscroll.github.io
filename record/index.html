@@ -163,13 +163,15 @@
           <option value="french">Cours en français</option>
           <option value="english">Cours en anglais</option>
           <option value="swahili">Cours en swahili</option>
-          <option value="lingala">Cours en lingala (expérimental)</option>
+          <option value="lingala">Cours en lingala (très approximatif)</option>
         </select>
       </div>
       <p class="small" id="modelDesc"></p>
       <div class="list" style="margin-top:12px">
         <label class="sw-row"><span>Ignorer silences et bruit<small>Détection de voix. Décochez s'il manque des phrases.</small></span><input type="checkbox" class="sw" id="vad" checked></label>
         <label class="sw-row" style="border-top:1px solid var(--line)"><span>Afficher tous les modèles<small>Risque de blocage sur un téléphone modeste</small></span><input type="checkbox" class="sw" id="showAll"></label>
+        <label class="sw-row" id="gpuRow" hidden style="border-top:1px solid var(--line)"><span>Carte graphique (expérimental)<small>Moyen et Précis, plus rapides si le téléphone le supporte. Téléchargement plus lourd (≈ 210 Mo et ≈ 590 Mo). Retour automatique au mode normal en cas de problème.</small></span><input type="checkbox" class="sw" id="gpuSw"></label>
+        <label class="sw-row" id="mtRow" style="border-top:1px solid var(--line)"><span>Plusieurs cœurs (expérimental)<small id="mtInfo"></small></span><input type="checkbox" class="sw" id="mtSw"></label>
       </div>
       <button class="btn pri block" id="btnModel" style="margin-top:12px">Télécharger le modèle</button>
       <div class="bar" id="modelBar" hidden><i id="modelFill"></i></div>

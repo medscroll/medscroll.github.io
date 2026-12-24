@@ -1,60 +1,8 @@
 // Transcription dans un fil séparé : l'écran ne se fige pas.
 const TRANSFORMERS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
-const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
-const OMNI = 'https://huggingface.co/OpenVoiceOS/omnilingual-asr-ctc-300m-onnx/resolve/main/';
-const VAD = 'https://huggingface.co/onnx-community/silero-vad/resolve/main/onnx/model.onnx';
 
 let engine = null;   // (audio, langue) => texte
 let vad = null;      // détecteur de voix Silero
-
-// Téléchargement écrit directement sur le téléphone, avec progression
-async function cached(url, size = 0) {
-  const store = await caches.open('asr-models');
-  let res = await store.match(url);
-  if (!res) {
-    const net = await fetch(url);
-    if (!net.ok) throw new Error(`téléchargement refusé (${net.status})`);
-    const total = Number(net.headers.get('content-length')) || size;
-    let loaded = 0;
-    const counted = net.body.pipeThrough(new TransformStream({
-      transform(chunk, out) {
-        loaded += chunk.length;
-        if (size) self.postMessage({ type: 'progress', loaded, total });
-        out.enqueue(chunk);
-      },
-    }));
-    await store.put(url, new Response(counted));
-    res = await store.match(url);
-  }
-  return res;
-}
-
-function parseVocab(text) {
-  const vocab = [];
-  text.split('\n').forEach((line, i) => {
-    const clean = line.replace(/\r$/, '');
-    const m = clean.match(/^([\s\S]*)[ \t](\d+)$/);   // « symbole numéro » ou un symbole par ligne
-    if (m) vocab[Number(m[2])] = m[1]; else vocab[i] = clean;
-  });
-  return vocab;
-}
-
-// Décodage CTC : meilleur symbole par image, sans répétitions ni blancs (indice 0)
-function ctcDecode(scores, frames, size, vocab) {
-  let text = '', previous = -1;
-  for (let f = 0; f < frames; f++) {
-    let best = 0, max = -Infinity;
-    for (let k = 0; k < size; k++) {
-      if (scores[f * size + k] > max) { max = scores[f * size + k]; best = k; }
-    }
-    if (best !== previous && best !== 0) {
-      const token = vocab[best] || '';
-      if (!/^<.*>$/.test(token)) text += token;
-    }
-    previous = best;
-  }
-  return text.replace(/▁/g, ' ').replace(/\s+/g, ' ').trim();
-}
 
 // Ne garde que la parole (avec ≈ 0,3 s de marge) : moins de phrases inventées
 async function speechOnly(audio, detector) {
@@ -81,14 +29,21 @@ async function speechOnly(audio, detector) {
   return out;
 }
 
-async function loadWhisper(model, device) {
+// data = { model: dépôt Hugging Face, device: 'wasm' | 'webgpu', dtype: { encoder_model, decoder_model_merged }, threads }
+async function loadWhisper(data) {
   const { pipeline, AutoModel, Tensor, env } = await import(TRANSFORMERS);
   env.allowLocalModels = false;
+  // Plusieurs cœurs : possible seulement si la page est « isolée » (voir sw.js) ; sinon un seul
+  let threads = 1;
+  const wasmEnv = env.backends && env.backends.onnx && env.backends.onnx.wasm;
+  if (data.device === 'wasm' && wasmEnv && self.crossOriginIsolated && data.threads > 1) {
+    threads = data.threads;
+    wasmEnv.numThreads = threads;
+  }
   const files = {};
-  const dtype = device === 'webgpu' ? 'q4' : 'q8';
-  const whisper = await pipeline('automatic-speech-recognition', model, {
-    device,
-    dtype: { encoder_model: dtype, decoder_model_merged: dtype },
+  const whisper = await pipeline('automatic-speech-recognition', data.model, {
+    device: data.device,
+    dtype: data.dtype,
     progress_callback: (p) => {
       if (p.status !== 'progress' || !p.total) return;
       files[p.file] = [p.loaded, p.total];
@@ -110,41 +65,14 @@ async function loadWhisper(model, device) {
       { config: { model_type: 'custom' }, dtype: 'fp32' });
     vad = { Tensor, run: (feeds) => silero(feeds), rate: new Tensor('int64', [16000], []) };
   } catch (e) { vad = null; }
-}
-
-async function loadOmni() {
-  const ort = await import(`${ORT}ort.wasm.min.mjs`);
-  ort.env.wasm.wasmPaths = ORT;
-  ort.env.wasm.numThreads = 1;
-  const open = async (res) => ort.InferenceSession.create(new Uint8Array(await res.arrayBuffer()),
-    { executionProviders: ['wasm'] });
-  const vocab = parseVocab(await (await cached(`${OMNI}tokens.txt`)).text());
-  const session = await open(await cached(`${OMNI}model.int8.onnx`, 328e6));
-  engine = async (audio) => {
-    let mean = 0, variance = 0;
-    for (const v of audio) mean += v / audio.length;
-    for (const v of audio) variance += ((v - mean) ** 2) / audio.length;
-    const x = audio.map((v) => (v - mean) / Math.sqrt(variance + 1e-7));
-    const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', x, [1, x.length]) });
-    const logits = out[session.outputNames[0]];
-    return ctcDecode(logits.data, logits.dims[1], logits.dims[2], vocab);
-  };
-  try {
-    const silero = await open(await cached(VAD));
-    vad = {
-      Tensor: ort.Tensor,
-      run: (feeds) => silero.run(feeds),
-      rate: new ort.Tensor('int64', BigInt64Array.from([16000n]), []),
-    };
-  } catch (e) { vad = null; }
+  return threads;
 }
 
 self.onmessage = async ({ data }) => {
   if (data.type === 'load') {
     try {
-      if (data.model === 'omni') await loadOmni();
-      else await loadWhisper(data.model, data.device);
-      self.postMessage({ type: 'ready', vad: !!vad });
+      const threads = await loadWhisper(data);
+      self.postMessage({ type: 'ready', vad: !!vad, threads, isolated: !!self.crossOriginIsolated });
     } catch (e) {
       self.postMessage({ type: 'loaderror', message: String(e?.message || e) });
     }

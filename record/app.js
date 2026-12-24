@@ -171,15 +171,23 @@ async function keepAwake() {
 document.addEventListener('visibilitychange', keepAwake);
 
 /* ---------- Appareil et choix des modèles ---------- */
+const MOBILE = IOS || (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean'
+  ? navigator.userAgentData.mobile : /Android|Mobile/i.test(navigator.userAgent));
+// L'identifiant est le dépôt de la version « processeur » : les choix déjà enregistrés restent valables.
+// gpu = version pour carte graphique (WebGPU), plus lourde à télécharger, expérimentale.
 const MODELS = [
-  { id: 'Xenova/whisper-tiny', nom: 'Léger', taille: '≈ 45 Mo', niveau: 0, desc: 'Rapide, pensé pour les téléphones modestes.' },
-  { id: 'Xenova/whisper-base', nom: 'Moyen', taille: '≈ 80 Mo', niveau: 1, desc: 'Bon équilibre entre vitesse et qualité.' },
-  { id: 'Xenova/whisper-small', nom: 'Précis', taille: '≈ 250 Mo', niveau: 2, desc: 'Meilleure qualité, demande un téléphone récent.' },
-  { id: 'onnx-community/whisper-large-v3-turbo', nom: 'Maximum (Turbo)', taille: 'plus de 600 Mo', niveau: 2, gpu: true, desc: 'Qualité maximale, nécessite WebGPU et un téléphone puissant.' },
-  { id: 'omni', nom: 'Lingala, tshiluba', taille: '≈ 330 Mo', niveau: 1, local: true, desc: 'Lingala seul, tshiluba ou langues mélangées. Le kikongo n\'est pas couvert.' },
+  { id: 'Xenova/whisper-tiny', nom: 'Léger', taille: '≈ 45 Mo', niveau: 0,
+    desc: 'Rapide, mais beaucoup d\'erreurs en français. À garder pour dépanner.' },
+  { id: 'Xenova/whisper-base', nom: 'Moyen', taille: '≈ 80 Mo', niveau: 1,
+    gpu: { repo: 'onnx-community/whisper-base', taille: '≈ 210 Mo' },
+    desc: 'Plus fiable que Léger, mais encore des erreurs en français.' },
+  { id: 'Xenova/whisper-small', nom: 'Précis', taille: '≈ 250 Mo', niveau: 2,
+    gpu: { repo: 'onnx-community/whisper-small', taille: '≈ 590 Mo' },
+    desc: 'Le minimum correct pour le français. Plus lent : demande un téléphone récent.' },
+  { id: 'onnx-community/whisper-large-v3-turbo', nom: 'Maximum (Turbo)', taille: 'plus de 600 Mo', niveau: 2, gpuOnly: true, pc: true,
+    desc: 'Meilleure qualité. Prévu pour un ordinateur avec carte graphique : sur téléphone, l\'application risque de s\'arrêter.' },
 ];
 const modelInfo = (id) => MODELS.find((m) => m.id === id);
-const OMNI_BASE = 'https://huggingface.co/OpenVoiceOS/omnilingual-asr-ctc-300m-onnx/resolve/main/';
 const LEVELS = ['Léger', 'Moyen', 'Élevé'];
 
 // navigator.deviceMemory n'existe que sur Chrome, Edge, Opera et Samsung Internet (valeurs 0,25 à 8).
@@ -189,18 +197,63 @@ function computeLevel() {
   if (device.mem !== undefined) device.level = device.mem <= 2 ? 0 : device.mem <= 4 ? 1 : 2;
   else device.level = device.cores && device.cores <= 2 ? 0 : 1;
 }
-const allowed = (m) => m.niveau <= device.level && (!m.gpu || device.gpu);
-const failedList = () => { try { return JSON.parse(store.get('model.failed', '[]')) || []; } catch (e) { return []; } };
-function markFailed(id) {
-  const l = failedList();
-  if (!l.includes(id)) store.set('model.failed', JSON.stringify([...l, id]));
+const allowed = (m) => m.niveau <= device.level && (!m.gpuOnly || device.gpu);
+const pcOnly = (m) => !!m.pc && MOBILE;     // Turbo : jamais conseillé sur téléphone
+
+const listOf = (k) => { try { const l = JSON.parse(store.get(k, '[]')); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+const failedList = () => listOf('model.failed');          // modèles qui n'ont pas pu démarrer ici
+const gpuFailedList = () => listOf('gpu.failed');         // modèles dont le mode carte graphique a échoué ici
+function addTo(key, id) { const l = listOf(key); if (!l.includes(id)) store.set(key, JSON.stringify([...l, id])); }
+const markFailed = (id) => addTo('model.failed', id);
+const markGpuFailed = (id) => addTo('gpu.failed', id);
+function clearFailed(id, gpuMode) {
+  const key = gpuMode ? 'gpu.failed' : 'model.failed';
+  store.set(key, JSON.stringify(listOf(key).filter((x) => x !== id)));
 }
+
 // Le modèle le plus capable que l'appareil peut porter
 function recommended() {
   const order = ['onnx-community/whisper-large-v3-turbo', 'Xenova/whisper-small', 'Xenova/whisper-base', 'Xenova/whisper-tiny'];
   const failed = failedList();
-  return order.find((id) => { const m = modelInfo(id); return allowed(m) && !failed.includes(id); }) || 'Xenova/whisper-tiny';
+  return order.find((id) => { const m = modelInfo(id); return allowed(m) && !pcOnly(m) && !failed.includes(id); }) || 'Xenova/whisper-tiny';
 }
+
+/* Interrupteurs expérimentaux (éteints par défaut) */
+const gpuWanted = () => device.gpu && store.get('gpu') === '1';
+const mtWanted = () => store.get('mt') === '1';
+function threadsWanted() {
+  if (!mtWanted() || !window.crossOriginIsolated) return 1;
+  const t = Math.min(4, device.cores >> 1);
+  return t >= 2 ? t : 1;
+}
+// Annonce le choix « multi-cœurs » au service worker (qui ajoute alors les en-têtes d'isolation au prochain chargement)
+async function pushMt(on) {
+  try {
+    if ('caches' in window) {
+      if (on) await (await caches.open('flag-mt')).put('on', new Response('1'));
+      else await caches.delete('flag-mt');
+    }
+  } catch (e) {}
+  try {
+    const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (sw) sw.postMessage({ type: 'mt', on: !!on });
+  } catch (e) {}
+}
+
+// Version téléchargée d'un modèle : dépôt, moteur et précision des fichiers
+const SPECS = {
+  cpu: (m) => ({ repo: m.id, device: 'wasm', dtype: { encoder_model: 'q8', decoder_model_merged: 'q8' }, mode: 'cpu', taille: m.taille }),
+  gpu: (m) => (m.gpuOnly
+    ? { repo: m.id, device: 'webgpu', dtype: { encoder_model: 'q4', decoder_model_merged: 'q4' }, mode: 'gpu', taille: m.taille }
+    : { repo: m.gpu.repo, device: 'webgpu', dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' }, mode: 'gpu', taille: m.gpu.taille }),
+};
+function spec(m) {            // version utilisée en ce moment
+  if (m.gpuOnly) return SPECS.gpu(m);
+  if (m.gpu && gpuWanted() && !gpuFailedList().includes(m.id)) return SPECS.gpu(m);
+  return SPECS.cpu(m);
+}
+const variants = (m) => (m.gpuOnly ? [SPECS.gpu(m)] : m.gpu ? [SPECS.cpu(m), SPECS.gpu(m)] : [SPECS.cpu(m)]);
+const SUFFIX = { fp32: '', q8: '_quantized', q4: '_q4' };
 
 function buildModelSelect(prefer) {
   const sel = $('modelSelect'), all = $('showAll').checked;
@@ -208,22 +261,54 @@ function buildModelSelect(prefer) {
   const failed = failedList(), rec = recommended();
   sel.textContent = '';
   MODELS.forEach((m) => {
-    const bad = failed.includes(m.id), heavy = !allowed(m);
+    const bad = failed.includes(m.id), heavy = !allowed(m), pc = pcOnly(m);
     const o = document.createElement('option');
     o.value = m.id;
-    o.textContent = `${m.nom} · ${m.taille}` + (m.id === rec ? ' · conseillé' : '') + (bad ? ' · a échoué ici' : heavy ? ' · trop lourd' : '');
-    o.disabled = (m.gpu && !device.gpu) || ((heavy || bad) && !all);
+    o.textContent = `${m.nom} · ${spec(m).taille}` + (m.id === rec ? ' · conseillé' : '')
+      + (bad ? ' · a échoué ici' : pc ? ' · ordinateur seulement' : heavy ? ' · trop lourd' : '');
+    o.disabled = (m.gpuOnly && !device.gpu) || ((heavy || bad || pc) && !all);
     sel.append(o);
   });
   const pick = [...sel.options].find((o) => o.value === keep && !o.disabled) || [...sel.options].find((o) => o.value === rec);
   sel.value = pick.value;
 }
 
+/* Vitesse mesurée sur cet appareil : secondes de calcul pour 1 minute d'audio, par modèle, mode et nombre de cœurs */
+const speedKey = (id, mode, t) => `${id}|${mode}|${t}`;
+function speedStore() { try { return JSON.parse(store.get('speed', '{}')) || {}; } catch (e) { return {}; } }
+function recordSpeed(id, mode, threads, audio, calc) {
+  if (audio < 10 || calc <= 0) return;        // les passages très courts faussent la mesure
+  const all = speedStore(), k = speedKey(id, mode, threads);
+  const s = all[k] || { a: 0, c: 0 };
+  s.a += audio; s.c += calc;
+  if (s.a > 1200) { s.a *= 0.5; s.c *= 0.5; } // on garde surtout les mesures récentes
+  all[k] = s;
+  store.set('speed', JSON.stringify(all));
+}
+function fmtDur(s) {
+  if (s < 1) return 'moins de 1 s';
+  const t = Math.round(s);
+  if (t < 60) return `${t} s`;
+  const m = Math.floor(t / 60), r = t % 60;
+  return r ? `${m} min ${String(r).padStart(2, '0')} s` : `${m} min`;
+}
+function speedText(id, mode) {
+  const all = speedStore(), out = [];
+  Object.keys(all).filter((k) => k.startsWith(`${id}|${mode}|`)).sort().forEach((k) => {
+    const s = all[k], t = Number(k.split('|')[2]);
+    if (s.a < 10) return;
+    const who = mode === 'gpu' ? '' : t > 1 ? `${t} cœurs : ` : '1 cœur : ';
+    out.push(`${who}1 min d'audio → ${fmtDur((s.c / s.a) * 60)}`);
+  });
+  return out.join(' · ');
+}
+
 /* Garde-fou mémoire : sur un téléphone faible, l'onglet est tué sans message d'erreur.
-   Le repère est effacé à la fermeture normale ; s'il est encore là au démarrage, le modèle a planté. */
-let guard = null;
+   Le repère est effacé à la fermeture normale ; s'il est encore là au démarrage, le modèle a planté.
+   Il retient aussi le mode (carte graphique, multi-cœurs) pour désactiver le bon responsable. */
+let guard = null, runCfg = { mode: 'cpu', mt: false };
 function syncGuard() { if (guard && !document.hidden) store.set('model.guard', JSON.stringify(guard)); else store.del('model.guard'); }
-function setGuard(phase, model) { guard = phase ? { phase, model } : null; syncGuard(); }
+function setGuard(phase, model) { guard = phase ? { phase, model, mode: runCfg.mode, mt: runCfg.mt } : null; syncGuard(); }
 document.addEventListener('visibilitychange', syncGuard);
 addEventListener('pagehide', () => store.del('model.guard'));
 function checkCrash() {
@@ -231,46 +316,51 @@ function checkCrash() {
   store.del('model.guard');
   if (!g) return;
   try {
-    const { model, phase } = JSON.parse(g);
+    const { model, phase, mode, mt } = JSON.parse(g);
     const m = modelInfo(model);
     if (!m) return;
-    markFailed(model);
-    suivre('modele_plantage', { modele: m.nom, phase });
-    setTimeout(() => toast(`L'application s'est arrêtée avec le modèle « ${m.nom} » (mémoire insuffisante probable). Il est désactivé : essayez un modèle plus léger.`, 9000), 600);
+    let msg;
+    if (mode === 'gpu' && !m.gpuOnly) {
+      markGpuFailed(model);
+      msg = `L'application s'est arrêtée avec le mode carte graphique (« ${m.nom} »). Ce mode est désactivé pour ce modèle : retour au mode normal.`;
+    } else if (mt) {
+      store.set('mt', '0');
+      pushMt(false);
+      msg = 'L\'application s\'est arrêtée pendant un calcul sur plusieurs cœurs. Cette option est désactivée.';
+    } else {
+      markFailed(model);
+      msg = `L'application s'est arrêtée avec le modèle « ${m.nom} » (mémoire insuffisante probable). Il est désactivé : essayez un modèle plus léger.`;
+    }
+    suivre('modele_plantage', { modele: m.nom, phase, mode: mt ? mode + '+mt' : mode || 'cpu' });
+    setTimeout(() => toast(msg, 9000), 600);
   } catch (e) {}
 }
 
 /* ---------- Modèle de transcription ---------- */
-let worker = null, modelState = 'none', nextId = 0, currentModel = null, dlStart = 0;
+let worker = null, modelState = 'none', nextId = 0, currentModel = null, currentThreads = 1, dlStart = 0;
 const waiting = new Map();
 let stat = { audio: 0, calcul: 0 };
 
-async function isCached(model) {
+async function isCached(sp) {
   if (!('caches' in window)) return false;
-  const omni = model === 'omni';
-  const keys = await (await caches.open(omni ? 'asr-models' : 'transformers-cache')).keys();
-  if (omni) return keys.some((k) => k.url.endsWith('/model.int8.onnx'));
-  const end = model.includes('turbo') ? '_q4.onnx' : '_quantized.onnx';
-  return ['encoder_model', 'decoder_model_merged']
-    .every((f) => keys.some((k) => k.url.includes(model + '/') && k.url.endsWith(f + end)));
+  const keys = await (await caches.open('transformers-cache')).keys();
+  return Object.entries(sp.dtype).every(([file, d]) => keys.some((k) =>
+    k.url.includes('/' + sp.repo + '/') && k.url.endsWith('/' + file + SUFFIX[d] + '.onnx')));
 }
 
-async function deleteModel(id) {
-  if (currentModel === id && worker) dropWorker('changement de modèle');
-  if (!('caches' in window)) return;
-  if (id === 'omni') {
-    const c = await caches.open('asr-models');
-    for (const k of await c.keys()) if (k.url.startsWith(OMNI_BASE)) await c.delete(k);   // le détecteur de voix reste
-  } else {
+async function deleteVariant(m, sp) {
+  if (currentModel === m.id && runCfg.mode === sp.mode && worker) dropWorker('changement de modèle');
+  if ('caches' in window) {
     const c = await caches.open('transformers-cache');
-    for (const k of await c.keys()) if (k.url.includes('/' + id + '/')) await c.delete(k);
+    for (const k of await c.keys()) if (k.url.includes('/' + sp.repo + '/')) await c.delete(k);
   }
-  if (store.get('model') === id) store.del('model');
+  clearFailed(m.id, sp.mode === 'gpu' && !m.gpuOnly);     // un nouvel essai est permis après un nouveau téléchargement
+  if (store.get('model') === m.id && spec(m).repo === sp.repo) store.del('model');
 }
 
-function showLanguage() {
-  const omni = $('modelSelect').value === 'omni';
-  $('langSelect').disabled = $('langSelect').hidden = omni;     // ce modèle n'a pas besoin qu'on choisisse la langue
+// Vieux fichiers du modèle lingala (retiré) : libère la place
+async function purgeOld() {
+  try { if ('caches' in window) await caches.delete('asr-models'); } catch (e) {}
 }
 
 function updateNotice() {
@@ -287,14 +377,16 @@ function updateNotice() {
 let noticeCached = false;
 
 async function refreshModelButton() {
-  const m = modelInfo($('modelSelect').value);
-  showLanguage();
-  $('modelDesc').textContent = m.desc;
-  const cached = await isCached(m.id).catch(() => false);
+  const m = modelInfo($('modelSelect').value), sp = spec(m);
+  const sp_text = speedText(m.id, sp.mode);
+  $('modelDesc').textContent = m.desc
+    + (sp.mode === 'gpu' && !m.gpuOnly ? ' Mode carte graphique (expérimental).' : '')
+    + (sp_text ? ` Vitesse mesurée ici — ${sp_text}.` : '');
+  const cached = await isCached(sp).catch(() => false);
   noticeCached = cached;
   if (modelState === 'none') {
     $('btnModel').disabled = false;
-    $('btnModel').textContent = cached ? 'Charger le modèle (déjà sur le téléphone)' : `Télécharger le modèle (${m.taille})`;
+    $('btnModel').textContent = cached ? 'Charger le modèle (déjà sur le téléphone)' : `Télécharger le modèle (${sp.taille})`;
   }
   updateNotice();
   return cached;
@@ -309,6 +401,9 @@ function dropWorker(message) {
   waiting.forEach((p) => p.reject(new Error(message)));
   waiting.clear();
 }
+
+// Erreurs de réseau (à distinguer des erreurs du moteur de calcul)
+const NETWORK = /failed to fetch|fetch failed|networkerror|network error|load failed|could not locate file|timed? ?out|offline|dynamically imported module|réseau/i;
 
 async function loadModel() {
   if (!window.isSecureContext) {
@@ -331,22 +426,37 @@ async function loadModel() {
       setTimeout(r, 3000);
     });
   }
-  const model = $('modelSelect').value, info = modelInfo(model);
-  const wasCached = await isCached(model).catch(() => false);
+  const model = $('modelSelect').value, info = modelInfo(model), sp = spec(info);
+  const threads = sp.mode === 'cpu' ? threadsWanted() : 1;
+  runCfg = { mode: sp.mode, mt: threads > 1 };
+  const wasCached = await isCached(sp).catch(() => false);
   dlStart = performance.now();
   setGuard('load', model);
-  suivre(wasCached ? 'modele_charge' : 'modele_telecharge', { modele: info.nom });
+  suivre(wasCached ? 'modele_charge' : 'modele_telecharge', { modele: info.nom, mode: sp.mode });
   const fail = (message, force) => {
     dropWorker(message);
     $('modelBar').hidden = true;
-    suivre('modele_echec', { modele: info.nom, raison: String(message).slice(0, 40) });
-    if (force || /memory|mémoire|alloc|out of/i.test(message)) {
+    const net = NETWORK.test(message), mem = /memory|mémoire|alloc|out of/i.test(message);
+    const gpuMode = sp.mode === 'gpu' && !info.gpuOnly;
+    const short = String(message).replace(/\s+/g, ' ').slice(0, 150);
+    suivre('modele_echec', { modele: info.nom, mode: sp.mode, raison: net ? 'reseau' : String(message).slice(0, 40) });
+    if (net) {
+      $('modelStatus').textContent = `Échec du téléchargement : ${short}. Vérifiez la connexion puis réessayez.`;
+    } else if (gpuMode) {
+      markGpuFailed(model);
+      buildModelSelect(model);
+      toast(`Le mode carte graphique a échoué pour « ${info.nom} ». Retour au mode normal.`, 8000);
+      $('modelStatus').textContent = `Le mode carte graphique n'a pas démarré (${short}). Retour au mode normal.`;
+    } else {
       markFailed(model);
       buildModelSelect(recommended());
-      toast(`Le modèle « ${info.nom} » est trop lourd pour ce téléphone. Essayez un modèle plus léger.`, 8000);
+      if (force || mem) toast(`Le modèle « ${info.nom} » est trop lourd pour ce téléphone. Essayez un modèle plus léger.`, 8000);
+      $('modelStatus').textContent = mem
+        ? 'Mémoire insuffisante pour ce modèle. Essayez un modèle plus léger.'
+        : `Le moteur n'a pas pu démarrer ce modèle (${short}). Ce n'est pas un problème de connexion : choisissez un autre modèle.`;
     }
-    $('modelStatus').textContent = `Échec : ${message}. Vérifiez la connexion puis réessayez.`;
-    refreshModelButton();
+    // Retour au mode normal : on recharge tout de suite si ce mode est déjà sur le téléphone
+    refreshModelButton().then((cached) => { if (!net && gpuMode && cached) loadModel(); });
   };
   worker = new Worker('worker.js');
   worker.onerror = (e) => fail(e.message || 'mémoire insuffisante (essayez un modèle plus léger)', !e.message);
@@ -357,15 +467,19 @@ async function loadModel() {
     } else if (data.type === 'ready') {
       modelState = 'ready';
       currentModel = model;
+      currentThreads = data.threads || 1;
+      runCfg = { mode: sp.mode, mt: currentThreads > 1 };
       setGuard(null);
       $('modelBar').hidden = true;
       $('btnModel').textContent = 'Modèle prêt';
       $('modelStatus').textContent = 'Modèle prêt. La transcription fonctionne hors ligne.'
+        + (sp.mode === 'gpu' ? ' Mode carte graphique.' : currentThreads > 1 ? ` ${currentThreads} cœurs utilisés.` : '')
         + (data.vad ? '' : ' Détection de voix indisponible.');
       store.set('model', model);
-      suivre('modele_pret', { modele: info.nom, secondes: (performance.now() - dlStart) / 1000, deja: wasCached ? 1 : 0 });
+      suivre('modele_pret', { modele: info.nom, mode: sp.mode, coeurs: currentThreads, secondes: (performance.now() - dlStart) / 1000, deja: wasCached ? 1 : 0 });
       updateNotice();
       renderModelList();
+      renderMt();
       pump();
     } else if (data.type === 'loaderror') {
       fail(data.message);
@@ -376,7 +490,7 @@ async function loadModel() {
       if (data.type === 'result') p.resolve(data.text); else p.reject(new Error(data.message));
     }
   };
-  worker.postMessage({ type: 'load', model, device: model.includes('turbo') ? 'webgpu' : 'wasm' });
+  worker.postMessage({ type: 'load', model: sp.repo, device: sp.device, dtype: sp.dtype, threads });
 }
 
 const transcribe = (audio) => new Promise((resolve, reject) => {
@@ -434,8 +548,10 @@ const GHOSTS = /(sous-titr|amara\.org|merci d'avoir regardé|abonnez-vous)[^.!?\
 let again = false;
 async function updateQueueInfo() {
   const n = await tx('queue', 'readonly', (s) => s.count());
+  const sd = modelState === 'ready' && currentModel ? speedStore()[speedKey(currentModel, runCfg.mode, currentThreads)] : null;
+  const rate = sd && sd.a >= 10 ? ` (1 min d'audio ≈ ${fmtDur((sd.c / sd.a) * 60)})` : '';
   const text = modelState === 'ready'
-    ? `Transcription : ${n} passage(s) restant(s)…`
+    ? `Transcription : ${n} passage(s) restant(s)…${rate}`
     : `${n} passage(s) en attente : chargez un modèle dans Réglages.`;
   ['queueInfo', 'queueInfo2'].forEach((id) => { $(id).hidden = !n; $(id).textContent = text; });
   $('btnClearQueue').hidden = !n;
@@ -463,8 +579,10 @@ async function pump() {
           setGuard('run', currentModel);
           const text = await transcribe(audio);
           setGuard(null);
+          const dt = (performance.now() - t0) / 1000;
           stat.audio += seconds;
-          stat.calcul += (performance.now() - t0) / 1000;
+          stat.calcul += dt;
+          recordSpeed(currentModel, runCfg.mode, currentThreads, seconds, dt);
           // Annulé pendant le calcul : on n'écrit rien
           if (!(await tx('queue', 'readonly', (s) => s.count(item.qid)))) continue;
           appendText(text.replace(GHOSTS, '').trim());
@@ -475,14 +593,21 @@ async function pump() {
     }
     if (stat.audio > 0 && !(await tx('queue', 'readonly', (s) => s.count()))) {
       const info = modelInfo(currentModel);
-      suivre('transcription_fin', { modele: info ? info.nom : '?', audio_s: stat.audio, calcul_s: stat.calcul });
+      suivre('transcription_fin', { modele: info ? info.nom : '?', mode: runCfg.mode + (currentThreads > 1 ? '+mt' : ''), audio_s: stat.audio, calcul_s: stat.calcul });
       stat = { audio: 0, calcul: 0 };
     }
   } catch (e) {
     setGuard(null);
     if (e.message !== 'changement de modèle') {
+      const cur = modelInfo(currentModel), gpuRun = cur && !cur.gpuOnly && runCfg.mode === 'gpu';
       say(`Transcription interrompue : ${e.message}. Rechargez le modèle pour reprendre.`);
-      toast('Transcription interrompue. Rechargez le modèle dans Réglages.');
+      if (gpuRun) {
+        markGpuFailed(cur.id);
+        buildModelSelect(cur.id);
+        toast('Le mode carte graphique a échoué : retour au mode normal. Rechargez le modèle dans Réglages.', 8000);
+      } else {
+        toast('Transcription interrompue. Rechargez le modèle dans Réglages.');
+      }
       dropWorker(e.message);
       refreshModelButton();
     }
@@ -1128,30 +1253,43 @@ async function renderModelList() {
   list.textContent = '';
   let n = 0;
   for (const m of MODELS) {
-    if (!(await isCached(m.id).catch(() => false))) continue;
-    n++;
-    const line = document.createElement('div');
-    line.className = 'line';
-    const t = document.createElement('span');
-    const b = document.createElement('b');
-    b.textContent = m.nom;
-    const s = document.createElement('span');
-    s.textContent = `${m.taille}${currentModel === m.id ? ' · en cours d\'utilisation' : ''}`;
-    t.append(b, s);
-    const del = document.createElement('button');
-    del.className = 'btn sm danger';
-    del.textContent = 'Supprimer';
-    del.onclick = async () => {
-      if (!(await confirmer(`Supprimer « ${m.nom} » ?`, `Cela libère ${m.taille}. Il faudra le télécharger de nouveau pour transcrire avec lui.`, 'Supprimer', true))) return;
-      await deleteModel(m.id);
-      suivre('modele_supprime', { modele: m.nom });
-      toast(`« ${m.nom} » supprimé.`);
-      await refreshModelButton();
-      await renderModelList();
-      renderStorage();
-    };
-    line.append(t, del);
-    list.append(line);
+    for (const sp of variants(m)) {
+      if (!(await isCached(sp).catch(() => false))) continue;
+      n++;
+      const two = !m.gpuOnly && !!m.gpu;
+      const label = m.nom + (two ? (sp.mode === 'gpu' ? ' · carte graphique' : ' · processeur') : '');
+      const line = document.createElement('div');
+      line.className = 'line';
+      const t = document.createElement('span');
+      const b = document.createElement('b');
+      b.textContent = label;
+      const s1 = document.createElement('span');
+      s1.style.display = 'block';
+      s1.textContent = `${sp.taille}${currentModel === m.id && runCfg.mode === sp.mode ? ' · en cours d\'utilisation' : ''}`;
+      t.append(b, s1);
+      const sd = speedText(m.id, sp.mode);
+      if (sd) {
+        const s2 = document.createElement('span');
+        s2.style.display = 'block';
+        s2.textContent = sd;
+        t.append(s2);
+      }
+      const del = document.createElement('button');
+      del.className = 'btn sm danger';
+      del.textContent = 'Supprimer';
+      del.onclick = async () => {
+        if (!(await confirmer(`Supprimer « ${label} » ?`, `Cela libère ${sp.taille}. Il faudra le télécharger de nouveau pour transcrire avec lui.`, 'Supprimer', true))) return;
+        await deleteVariant(m, sp);
+        suivre('modele_supprime', { modele: m.nom, mode: sp.mode });
+        toast(`« ${label} » supprimé.`);
+        buildModelSelect();
+        await refreshModelButton();
+        await renderModelList();
+        renderStorage();
+      };
+      line.append(t, del);
+      list.append(line);
+    }
   }
   if (!n) {
     const p = document.createElement('p');
@@ -1189,10 +1327,26 @@ function renderDevice() {
   const hint = document.createElement('p');
   hint.className = 'small';
   hint.style.margin = '8px 0 0';
-  hint.textContent = `Modèle conseillé : ${modelInfo(recommended()).nom}. Les modèles trop lourds pour ce niveau sont grisés.`;
+  hint.textContent = `Modèle conseillé : ${modelInfo(recommended()).nom}. Les modèles trop lourds pour ce niveau sont grisés.`
+    + (device.level === 0 ? ' Sur un appareil de ce niveau, la transcription est lente et limitée : enregistrez seulement, puis transcrivez sur un ordinateur (modèle Turbo) et partagez le fichier .medscroll.' : '');
   box.append(hint);
 }
+// Texte d'état du multi-cœurs : toujours l'état réel, pas seulement le réglage
+function renderMt() {
+  $('mtSw').checked = mtWanted();
+  let t;
+  if (!mtWanted()) t = `Calcul sur plusieurs cœurs${device.cores ? ` (${device.cores} détectés)` : ''}. Gain non garanti : à essayer. Si l'application ne s'ouvre plus, ajoutez ?mt=0 à l'adresse.`;
+  else if (!window.crossOriginIsolated) t = 'Allumé, mais pas encore actif : fermez puis rouvrez l\'application. Sur iPhone ou un vieux navigateur, il restera inactif.';
+  else if (threadsWanted() < 2) t = 'Actif, mais cet appareil a trop peu de cœurs : un seul est utilisé.';
+  else if (modelState === 'ready' && runCfg.mode === 'gpu') t = `Actif (${threadsWanted()} cœurs), sans effet en mode carte graphique.`;
+  else t = `Actif : ${threadsWanted()} cœurs utilisés par les modèles en mode processeur.`;
+  $('mtInfo').textContent = t;
+}
 function renderSettings() {
+  refreshModelButton();      // texte du modèle choisi, avec la vitesse mesurée
+  $('gpuRow').hidden = !device.gpu;
+  $('gpuSw').checked = gpuWanted();
+  renderMt();
   renderDevice();
   renderModelList();
   renderStorage();
@@ -1209,18 +1363,56 @@ $('btnStop').onclick = stop;
 $('btnNoticeGo').onclick = () => { if (noticeCached) loadModel(); else showTab('set'); };
 $('btnModel').onclick = async () => {
   if (modelState === 'ready') return;
-  if (IOS && !INSTALLED && !(await isCached($('modelSelect').value).catch(() => false))
+  if (IOS && !INSTALLED && !(await isCached(spec(modelInfo($('modelSelect').value))).catch(() => false))
       && !(await confirmer('Vous êtes dans Safari',
         'Le modèle téléchargé ici ne sera pas disponible dans l\'application installée sur l\'écran d\'accueil.\n\n'
         + 'Installez d\'abord l\'application, puis téléchargez le modèle depuis son icône.', 'Télécharger quand même'))) return;
   loadModel();
 };
+// Revient au modèle conseillé quand on renonce
+async function chooseModel() {
+  const m = modelInfo($('modelSelect').value);
+  if (pcOnly(m) && !(await confirmer('Modèle pour ordinateur',
+    'Ce modèle est prévu pour un ordinateur. Sur un téléphone, l\'application risque de s\'arrêter. Continuer quand même ?', 'Continuer', true))) {
+    buildModelSelect(recommended());
+    return false;
+  }
+  return true;
+}
 $('modelSelect').onchange = async () => {
+  if (!(await chooseModel())) { refreshModelButton(); return; }
   dropWorker('changement de modèle');
   $('modelBar').hidden = true;
   if (await refreshModelButton()) loadModel();
   else $('modelStatus').textContent = 'Ce modèle n\'est pas encore sur le téléphone.';
   updateQueueInfo();
+};
+$('gpuSw').onchange = () => {
+  store.set('gpu', $('gpuSw').checked ? '1' : '0');
+  if ($('gpuSw').checked) {
+    // un nouvel essai est permis quand on rallume l'interrupteur
+    store.del('gpu.failed');
+    toast('Mode carte graphique : téléchargement plus lourd, retour automatique au mode normal en cas de problème.', 7000);
+  }
+  suivre('gpu_interrupteur', { actif: $('gpuSw').checked ? 1 : 0 });
+  buildModelSelect();
+  $('modelSelect').onchange();
+};
+$('mtSw').onchange = async () => {
+  const on = $('mtSw').checked;
+  store.set('mt', on ? '1' : '0');
+  await pushMt(on);
+  suivre('multicoeur_interrupteur', { actif: on ? 1 : 0 });
+  renderMt();
+  if (on === !!window.crossOriginIsolated) { dropWorker('changement de modèle'); $('modelSelect').onchange(); return; }
+  const go = await ask({
+    titre: 'Redémarrage nécessaire',
+    texte: on
+      ? 'Le calcul sur plusieurs cœurs demande de recharger l\'application. Si elle ne s\'ouvre plus ensuite, ajoutez ?mt=0 à la fin de son adresse.'
+      : 'Rechargez l\'application pour revenir au mode normal.',
+    boutons: [{ id: 'ok', label: 'Recharger maintenant', pri: true }, { id: 'no', label: 'Plus tard' }],
+  });
+  if (go === 'ok') location.reload();
 };
 $('showAll').onchange = () => { buildModelSelect(); refreshModelButton(); };
 $('langSelect').onchange = () => store.set('lang', $('langSelect').value);
@@ -1323,6 +1515,17 @@ addEventListener('beforeunload', (e) => { if (recording) e.preventDefault(); });
 (async () => {
   net();
   showInstall();
+  // Lien de secours ?mt=0 : coupe le multi-cœurs (le service worker a déjà retiré son repère)
+  const params = new URLSearchParams(location.search);
+  if (params.get('mt') === '0') {
+    store.set('mt', '0');
+    pushMt(false);
+    params.delete('mt');
+    const q = params.toString();
+    history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+    setTimeout(() => toast('Calcul multi-cœurs désactivé.', 6000), 800);
+  }
+  purgeOld();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   history.replaceState(null, '');
   try { db = await openDB(); } catch (e) {
@@ -1355,7 +1558,7 @@ addEventListener('beforeunload', (e) => { if (recording) e.preventDefault(); });
   // Rechargement automatique seulement si aucun téléchargement n'est nécessaire
   if (await refreshModelButton() && !failedList().includes($('modelSelect').value)) loadModel();
 
-  suivre('ouverture', { os: IOS ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'autre', mode: INSTALLED ? 'app' : 'web', niveau: LEVELS[device.level], mem: device.mem === undefined ? -1 : device.mem });
+  suivre('ouverture', { os: IOS ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'autre', mode: INSTALLED ? 'app' : 'web', niveau: LEVELS[device.level], mem: device.mem === undefined ? -1 : device.mem, coeurs: device.cores, gpu: device.gpu ? 1 : 0, iso: window.crossOriginIsolated ? 1 : 0 });
   importInbox();
   setTimeout(checkAnnonce, 1500);
 })();
