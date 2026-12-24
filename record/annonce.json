@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-23-a",
+  "actif": false,
+  "messages": [
+    {
+      "titre": "Nouveauté",
+      "texte": "CoursNote se met à jour : nouveaux onglets, cours à lire sans connexion.",
+      "lien": "",
+      "bouton": "Ouvrir"
+    },
+    {
+      "titre": "Rappel",
+      "texte": "Rappel : pense à mettre CoursNote à jour.",
+      "lien": "",
+      "bouton": "Ouvrir"
+    }
+  ]
+}

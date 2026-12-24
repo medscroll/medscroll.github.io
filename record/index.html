@@ -1,867 +1,233 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="CoursNote">
-  <meta name="mobile-web-app-capable" content="yes">
-  <title>CoursNote — Relais Étudiant</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg">
-  <link rel="apple-touch-icon" href="icon-180.png">
-  <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --line:#334155;
-            --primary:#2563eb; --danger:#dc2626; --success:#047857; --grey:#475569; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
-    body { background:var(--bg); color:var(--text); max-width:600px; margin:0 auto;
-           padding:calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
-                   calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px)); }
-    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
-    h1 { font-size:1.25rem; }
-    h2 { font-size:1rem; margin-bottom:10px; }
-    .badge { font-size:.75rem; background:var(--card); padding:4px 10px; border-radius:999px; color:var(--muted); }
-    .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:16px; }
-    input[type=text], select, textarea {
-      width:100%; padding:12px; border-radius:10px; border:1px solid var(--line);
-      background:var(--bg); color:var(--text); font-size:1rem; margin-bottom:10px; }
-    textarea { height:280px; line-height:1.5; resize:vertical; font-size:1rem; }
-    .row { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; margin-bottom:8px; }
-    button, .btn { border:none; border-radius:10px; padding:13px 8px; font-size:.9rem; font-weight:600;
-      cursor:pointer; color:#fff; background:var(--grey); text-align:center; width:100%; }
-    button:disabled { opacity:.4; cursor:not-allowed; }
-    .red { background:var(--danger); } .blue { background:var(--primary); } .green { background:var(--success); }
-    .status { font-size:.85rem; color:var(--muted); margin-top:8px; text-align:center; }
-    .small { font-size:.75rem; color:var(--muted); margin-bottom:8px; }
-    .bar { height:8px; background:var(--bg); border-radius:99px; overflow:hidden; margin:8px 0; }
-    .bar i { display:block; height:100%; width:0; background:#10b981; }
-    #timer { font-size:2rem; text-align:center; font-variant-numeric:tabular-nums; }
-    label.check { display:flex; gap:8px; align-items:center; font-size:.85rem; margin:6px 0 10px; }
-    .rec { border-top:1px solid var(--line); padding:10px 0; font-size:.9rem; overflow-wrap:anywhere; }
-    .rec .row { margin:8px 0 0; } .rec button { padding:8px 4px; font-size:.8rem; }
-    audio { width:100%; margin-top:8px; }
-    #installBox p { font-size:.9rem; line-height:1.4; margin-bottom:10px; }
-    [hidden] { display:none !important; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070c09">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CoursNote">
+<title>CoursNote</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>CoursNote PWA</h1>
-    <span class="badge" id="netStatus"></span>
-  </header>
 
-  <section class="card" id="installBox" hidden>
-    <p id="installText"></p>
-    <button id="btnInstall" class="blue" hidden>Installer l'application</button>
-    <button id="btnHideInstall" style="margin-top:8px">Plus tard</button>
-  </section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3M9 7h6"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14" stroke-width="2.6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+</svg>
 
-  <section class="card">
-    <h2>1. Modèle de transcription</h2>
-    <select id="modelSelect" aria-label="Modèle">
-      <option value="Xenova/whisper-tiny" data-size="≈ 45 Mo">Léger (≈ 45 Mo) : rapide</option>
-      <option value="Xenova/whisper-base" data-size="≈ 80 Mo" selected>Moyen (≈ 80 Mo) : conseillé</option>
-      <option value="Xenova/whisper-small" data-size="≈ 250 Mo">Précis (≈ 250 Mo)</option>
-      <option value="onnx-community/whisper-large-v3-turbo" data-size="plus de 600 Mo" id="optTurbo" disabled>Maximum : Turbo (+600 Mo)</option>
-      <option value="omni" data-size="≈ 330 Mo">Lingala, tshiluba (≈ 330 Mo)</option>
-    </select>
-    <select id="langSelect" aria-label="Langue du cours">
-      <option value="french">Cours en français</option>
-      <option value="english">Cours en anglais</option>
-      <option value="swahili">Cours en swahili</option>
-      <option value="lingala">Cours en lingala (expérimental)</option>
-    </select>
-    <p class="small" id="langHint">Lingala seul, tshiluba ou langues mélangées : essayez le modèle « Lingala, tshiluba ». Le kikongo n'est pas couvert.</p>
-    <label class="check"><input type="checkbox" id="vad" checked> Ignorer les silences et le bruit (détection de voix). Décochez s'il manque des phrases.</label>
-    <button id="btnModel" class="blue">Télécharger le modèle</button>
-    <div class="bar" id="modelBar" hidden><i id="modelFill"></i></div>
-    <p class="status" id="modelStatus">Téléchargement unique (Wi-Fi conseillé), puis fonctionne hors ligne.</p>
-  </section>
+<header class="top">
+  <h1 id="topTitle">Enregistrer</h1>
+  <span class="net" id="netStatus">En ligne</span>
+</header>
 
-  <section class="card">
-    <h2>2. Audio</h2>
-    <input type="text" id="courseTitle" placeholder="Titre du cours (ex: Droit Civil - L1)">
-    <div id="timer">00:00:00</div>
-    <div class="bar" title="Niveau du micro"><i id="level"></i></div>
-    <div class="row">
-      <button id="btnStart" class="red">Enregistrer</button>
-      <button id="btnPause" disabled>Pause</button>
-      <button id="btnStop" disabled>Arrêter</button>
+<main id="main">
+
+  <!-- ===== Enregistrer ===== -->
+  <section class="view" id="v-rec" role="tabpanel" aria-labelledby="tab-rec">
+    <div class="notice" id="installBox" hidden>
+      <p id="installText"></p>
+      <button class="btn pri sm" id="btnInstall" hidden>Installer</button>
+      <button class="btn sm" id="btnHideInstall">Plus tard</button>
     </div>
-    <label class="check"><input type="checkbox" id="live" checked> Transcrire pendant l'enregistrement (consomme plus de batterie)</label>
-    <label class="btn" style="display:block">Importer un audio à transcrire
-      <input type="file" id="fileInput" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus,.aac,.amr" hidden>
-    </label>
-    <p class="status" id="statusText">Prêt. Placez le téléphone près du baffle.</p>
+    <div class="notice warn" id="modelNotice" hidden>
+      <p id="modelNoticeText"></p>
+      <button class="btn pri sm" id="btnNoticeGo">Réglages</button>
+    </div>
+
+    <div class="stack">
+      <input type="text" id="courseTitle" placeholder="Titre du cours (ex : Droit civil - L1)" autocomplete="off">
+      <input type="text" id="courseSubject" placeholder="Matière (facultatif)" autocomplete="off">
+    </div>
+
+    <div class="panel">
+      <div id="timer">00:00:00</div>
+      <div class="meter" title="Niveau du micro"><i id="level"></i></div>
+      <div class="ctl">
+        <div>
+          <button class="round" id="btnPause" disabled aria-label="Pause"><svg class="ic"><use href="#i-pause"/></svg></button>
+          <span id="pauseLabel">Pause</span>
+        </div>
+        <div>
+          <button class="round big" id="btnStart" aria-label="Enregistrer"><span class="dot"></span></button>
+          <span>Enregistrer</span>
+        </div>
+        <div>
+          <button class="round" id="btnStop" disabled aria-label="Arrêter"><svg class="ic"><use href="#i-stop"/></svg></button>
+          <span>Arrêter</span>
+        </div>
+      </div>
+    </div>
+    <p class="status" id="statusText" style="text-align:center">Prêt. Placez le téléphone près du baffle.</p>
     <p class="status" id="queueInfo" hidden></p>
-    <button id="btnClearQueue" hidden style="margin-top:8px">Annuler les transcriptions en attente</button>
+    <button class="btn sm" id="btnClearQueue" hidden style="margin:8px 4px 0">Annuler les transcriptions en attente</button>
+
+    <div class="group">
+      <div class="list">
+        <label class="sw-row">
+          <span>Transcrire pendant l'enregistrement<small>Consomme plus de batterie</small></span>
+          <input type="checkbox" class="sw" id="live" checked>
+        </label>
+      </div>
+      <label class="btn block" style="margin-top:10px"><svg class="ic"><use href="#i-plus"/></svg> Importer un audio à transcrire
+        <input type="file" id="fileInput" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.opus,.aac,.amr" hidden>
+      </label>
+    </div>
+
+    <div class="group">
+      <h2>Mes enregistrements</h2>
+      <div class="list" id="recList"><p class="small" style="padding:6px 10px">Aucun enregistrement.</p></div>
+      <audio id="audioPlayer" controls hidden></audio>
+    </div>
   </section>
 
-  <section class="card">
-    <h2>Mes enregistrements</h2>
-    <div id="recList"><p class="small">Aucun enregistrement.</p></div>
-    <audio id="audioPlayer" controls hidden></audio>
-  </section>
-
-  <section class="card">
-    <h2>3. Texte du cours</h2>
-    <textarea id="transcriptArea" placeholder="Le texte du cours apparaîtra ici…"></textarea>
+  <!-- ===== Texte ===== -->
+  <section class="view" id="v-txt" role="tabpanel" aria-labelledby="tab-txt" hidden>
+    <textarea id="transcriptArea" placeholder="Le texte du cours apparaîtra ici…" aria-label="Texte du cours"></textarea>
     <p class="small" id="sizeInfo"></p>
-    <div class="row">
-      <button id="btnClean" class="blue">Nettoyer les hésitations</button>
-      <button id="btnUndo" hidden>Annuler le nettoyage</button>
+    <p class="status" id="queueInfo2" hidden></p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="btnClean">Nettoyer les hésitations</button>
+      <button class="btn" id="btnUndo" hidden>Annuler le nettoyage</button>
     </div>
-    <div class="row">
-      <button id="btnExport">Exporter (.txt)</button>
-      <button id="btnShare" class="green">Partager</button>
-      <button id="btnErase" class="red">Effacer</button>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="btnExport">Exporter .txt</button>
+      <button class="btn" id="btnShare">Partager</button>
+      <button class="btn danger" id="btnErase">Effacer</button>
+    </div>
+
+    <div class="group">
+      <h2>Résumé</h2>
+      <p class="small" style="margin-top:0">Hors ligne : reprend les phrases les plus importantes, sans les reformuler.</p>
+      <div class="stack" style="margin-top:8px">
+        <select id="ratio" aria-label="Longueur du résumé">
+          <option value="0.05">Court (5 % du texte)</option>
+          <option value="0.1" selected>Moyen (10 %)</option>
+          <option value="0.2">Détaillé (20 %)</option>
+        </select>
+        <button class="btn block" id="btnSummary">Résumer le texte</button>
+      </div>
+      <div id="summaryBox" hidden style="margin-top:12px">
+        <textarea id="summaryArea" aria-label="Résumé"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="btnExportSum">Exporter .txt</button>
+          <button class="btn" id="btnShareSum">Partager</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Cours Medscroll</h2>
+      <p class="small" style="margin-top:0">Transforme ce texte en cours (.medscroll) que tes camarades ouvrent dans l'onglet Cours, même sans modèle de transcription.</p>
+      <button class="btn pri block" id="btnMakeCourse" style="margin-top:8px">Créer le cours</button>
     </div>
   </section>
 
-  <section class="card">
-    <h2>4. Résumé</h2>
-    <p class="small">Fonctionne hors ligne : reprend les phrases les plus importantes, sans les reformuler.</p>
-    <select id="ratio" aria-label="Longueur du résumé">
-      <option value="0.05">Court (5 % du texte)</option>
-      <option value="0.1" selected>Moyen (10 %)</option>
-      <option value="0.2">Détaillé (20 %)</option>
-    </select>
-    <button id="btnSummary" class="blue">Résumer le texte</button>
-    <div id="summaryBox" hidden style="margin-top:10px">
-      <textarea id="summaryArea" aria-label="Résumé"></textarea>
-      <div class="row">
-        <button id="btnExportSum">Exporter (.txt)</button>
-        <button id="btnShareSum" class="green">Partager</button>
+  <!-- ===== Cours ===== -->
+  <section class="view" id="v-crs" role="tabpanel" aria-labelledby="tab-crs" hidden>
+    <div class="row" style="margin-bottom:14px">
+      <label class="btn pri"><svg class="ic"><use href="#i-plus"/></svg> Importer un cours
+        <input type="file" id="courseFile" multiple hidden>
+      </label>
+    </div>
+    <div class="list" id="courseList"></div>
+    <p class="small">Seuls les cours importés apparaissent ici. Ils s'ouvrent sans connexion et sans modèle de transcription.</p>
+  </section>
+
+  <!-- ===== Réglages ===== -->
+  <section class="view" id="v-set" role="tabpanel" aria-labelledby="tab-set" hidden>
+    <div class="group">
+      <h2>Cet appareil</h2>
+      <div class="list"><div class="item" id="deviceInfo"></div></div>
+    </div>
+
+    <div class="group">
+      <h2>Transcription</h2>
+      <div class="stack">
+        <select id="modelSelect" aria-label="Modèle"></select>
+        <select id="langSelect" aria-label="Langue du cours">
+          <option value="french">Cours en français</option>
+          <option value="english">Cours en anglais</option>
+          <option value="swahili">Cours en swahili</option>
+          <option value="lingala">Cours en lingala (expérimental)</option>
+        </select>
+      </div>
+      <p class="small" id="modelDesc"></p>
+      <div class="list" style="margin-top:12px">
+        <label class="sw-row"><span>Ignorer silences et bruit<small>Détection de voix. Décochez s'il manque des phrases.</small></span><input type="checkbox" class="sw" id="vad" checked></label>
+        <label class="sw-row" style="border-top:1px solid var(--line)"><span>Afficher tous les modèles<small>Risque de blocage sur un téléphone modeste</small></span><input type="checkbox" class="sw" id="showAll"></label>
+      </div>
+      <button class="btn pri block" id="btnModel" style="margin-top:12px">Télécharger le modèle</button>
+      <div class="bar" id="modelBar" hidden><i id="modelFill"></i></div>
+      <p class="status" id="modelStatus">Téléchargement unique (Wi-Fi conseillé), puis fonctionne hors ligne.</p>
+    </div>
+
+    <div class="group">
+      <h2>Modèles sur ce téléphone</h2>
+      <div class="list" id="modelList"></div>
+      <p class="small" id="storageInfo"></p>
+    </div>
+
+    <div class="group">
+      <h2>Application</h2>
+      <div class="list">
+        <button class="line tapline" id="btnInstallSet" hidden><span><b>Installer l'application</b><span>Fonctionne hors ligne, comme une application normale</span></span></button>
+        <button class="line tapline" id="btnNews"><span><b>Nouveautés</b><span>Annonces de l'équipe</span></span></button>
+        <label class="sw-row" style="border-top:1px solid var(--line)"><span>Statistiques anonymes<small>Jamais d'audio, de texte ni de titre de cours</small></span><input type="checkbox" class="sw" id="statsSw" checked></label>
+        <div class="line"><span><b>Version</b></span><span id="versionInfo"></span></div>
       </div>
     </div>
   </section>
 
-<script>
-'use strict';
-const $ = (id) => document.getElementById(id);
-const SR = 16000;            // fréquence attendue par Whisper
-const say = (m) => { $('statusText').textContent = m; };
+</main>
 
-/* ---------- Stockage local (rien ne se perd si l'application se ferme) ---------- */
-let db;
-const openDB = () => new Promise((resolve, reject) => {
-  const r = indexedDB.open('coursnote', 1);
-  r.onupgradeneeded = () => {
-    r.result.createObjectStore('recordings', { keyPath: 'id' });
-    r.result.createObjectStore('chunks', { keyPath: ['recId', 'n'] });
-    r.result.createObjectStore('queue', { keyPath: 'qid', autoIncrement: true });
-    r.result.createObjectStore('kv');
-  };
-  r.onsuccess = () => resolve(r.result);
-  r.onerror = () => reject(r.error);
-});
-const tx = (name, mode, fn) => new Promise((resolve, reject) => {
-  const t = db.transaction(name, mode);
-  const req = fn(t.objectStore(name));
-  t.oncomplete = () => resolve(req && req.result);
-  t.onabort = () => reject(t.error);
-});
-const chunksOf = (id) => IDBKeyRange.bound([id, 0], [id, Infinity]);
+<nav class="tabs" role="tablist" aria-label="Navigation">
+  <button id="tab-rec" role="tab" aria-selected="true" aria-controls="v-rec"><svg class="ic"><use href="#i-mic"/></svg>Enregistrer<i class="live" id="recDot" hidden></i></button>
+  <button id="tab-txt" role="tab" aria-selected="false" aria-controls="v-txt"><svg class="ic"><use href="#i-text"/></svg>Texte</button>
+  <button id="tab-crs" role="tab" aria-selected="false" aria-controls="v-crs"><svg class="ic"><use href="#i-book"/></svg>Cours</button>
+  <button id="tab-set" role="tab" aria-selected="false" aria-controls="v-set"><svg class="ic"><use href="#i-set"/></svg>Réglages</button>
+</nav>
 
-let saveTimer;
-function save() {
-  clearTimeout(saveTimer);
-  return tx('kv', 'readwrite', (s) => s.put({
-    title: $('courseTitle').value, text: $('transcriptArea').value, summary: $('summaryArea').value,
-  }, 'state')).catch(() => say('Stockage plein : exportez le texte et supprimez des enregistrements.'));
-}
-const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); };
+<!-- Lecteur de cours : plein écran, le bouton retour du téléphone le ferme -->
+<div id="reader" hidden>
+  <div class="rd-bar">
+    <button id="rdBack" aria-label="Retour"><svg class="ic"><use href="#i-back"/></svg></button>
+    <b id="rdTitle"></b>
+    <button id="rdShare" aria-label="Partager le cours"><svg class="ic"><use href="#i-share"/></svg></button>
+  </div>
+  <div class="rd-scroll" id="rdScroll"><div id="rdBody"></div></div>
+</div>
 
-function updateSize() {
-  const v = $('transcriptArea').value;
-  const lines = v ? v.split('\n').length : 0;
-  $('sizeInfo').textContent = `${lines} lignes · ${(new Blob([v]).size / 1024).toFixed(1)} Ko`;
-}
+<dialog class="sheet" id="sheet"><div class="in">
+  <h3 id="shTitle"></h3><p id="shText"></p><div id="shBody"></div><div class="btns" id="shBtns"></div>
+</div></dialog>
 
-function appendText(piece) {
-  if (!piece) return;
-  const a = $('transcriptArea');
-  const atEnd = a.scrollHeight - a.scrollTop - a.clientHeight < 40;
-  const { selectionStart, selectionEnd } = a;
-  a.value += (a.value && !a.value.endsWith('\n') ? '\n' : '') + piece + '\n';
-  if (document.activeElement === a) a.setSelectionRange(selectionStart, selectionEnd);
-  if (atEnd) a.scrollTop = a.scrollHeight;
-  updateSize();
-}
+<dialog class="pop" id="annonce"><div class="in">
+  <h3 id="anTitre"></h3><p id="anTexte"></p>
+  <div class="btns">
+    <a class="btn pri" id="anBtn" target="_blank" rel="noopener noreferrer" hidden></a>
+    <button class="btn" id="anClose">Plus tard</button>
+  </div>
+</div></dialog>
 
-/* ---------- Écran allumé pendant le travail ---------- */
-let wakeLock = null, recording = false, busy = false;
-async function keepAwake() {
-  const needed = recording || busy;
-  try {
-    if (needed && !wakeLock && navigator.wakeLock && !document.hidden) {
-      wakeLock = await navigator.wakeLock.request('screen');
-      wakeLock.addEventListener('release', () => { wakeLock = null; });
-    } else if (!needed && wakeLock) {
-      await wakeLock.release();
-    }
-  } catch (e) {}
-}
-document.addEventListener('visibilitychange', keepAwake);
+<div id="toast" role="status" aria-live="polite" hidden></div>
 
-/* ---------- Modèle Whisper ---------- */
-let worker = null, modelState = 'none', nextId = 0;
-const waiting = new Map();
-
-async function isCached(model) {
-  if (!('caches' in window)) return false;
-  const omni = model === 'omni';
-  const keys = await (await caches.open(omni ? 'asr-models' : 'transformers-cache')).keys();
-  if (omni) return keys.some((k) => k.url.endsWith('/model.int8.onnx'));
-  const end = model.includes('turbo') ? '_q4.onnx' : '_quantized.onnx';
-  return ['encoder_model', 'decoder_model_merged']
-    .every((f) => keys.some((k) => k.url.includes(model + '/') && k.url.endsWith(f + end)));
-}
-
-function showLanguage() {
-  const omni = $('modelSelect').value === 'omni';
-  $('langSelect').disabled = $('langSelect').hidden = omni;      // ce modèle n'a pas besoin qu'on choisisse la langue
-}
-
-async function refreshModelButton() {
-  const sel = $('modelSelect');
-  showLanguage();
-  const cached = await isCached(sel.value).catch(() => false);
-  $('btnModel').disabled = false;
-  $('btnModel').textContent = cached ? 'Charger le modèle (déjà sur le téléphone)'
-    : `Télécharger le modèle (${sel.selectedOptions[0].dataset.size})`;
-  return cached;
-}
-
-function dropWorker(message) {
-  if (worker) worker.terminate();
-  worker = null;
-  modelState = 'none';
-  waiting.forEach((p) => p.reject(new Error(message)));
-  waiting.clear();
-}
-
-async function loadModel() {
-  if (!window.isSecureContext) {
-    $('modelStatus').textContent = 'Ouvrez l\'application en https:// (pas depuis un fichier).';
-    return;
-  }
-  dropWorker('changement de modèle');
-  modelState = 'loading';
-  $('btnModel').disabled = true;
-  $('modelBar').hidden = false;
-  $('modelFill').style.width = '0';
-  $('modelStatus').textContent = 'Préparation…';
-  // Demande au navigateur de ne pas effacer le modèle quand la mémoire manque
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  // Attend le service worker pour que le moteur soit aussi gardé hors ligne
-  if (navigator.serviceWorker && !navigator.serviceWorker.controller) {
-    await new Promise((r) => {
-      navigator.serviceWorker.addEventListener('controllerchange', r, { once: true });
-      setTimeout(r, 3000);
-    });
-  }
-  const model = $('modelSelect').value;
-  const fail = (message) => {
-    dropWorker(message);
-    $('modelBar').hidden = true;
-    $('modelStatus').textContent = `Échec : ${message}. Vérifiez la connexion puis réessayez.`;
-    refreshModelButton();
-  };
-  worker = new Worker('worker.js');
-  worker.onerror = (e) => fail(e.message || 'mémoire insuffisante (essayez un modèle plus léger)');
-  worker.onmessage = ({ data }) => {
-    if (data.type === 'progress') {
-      $('modelFill').style.width = `${(100 * data.loaded) / data.total}%`;
-      $('modelStatus').textContent = `Chargement : ${(data.loaded / 1e6).toFixed(0)} / ${(data.total / 1e6).toFixed(0)} Mo`;
-    } else if (data.type === 'ready') {
-      modelState = 'ready';
-      $('modelBar').hidden = true;
-      $('btnModel').textContent = 'Modèle prêt';
-      $('modelStatus').textContent = 'Modèle prêt. La transcription fonctionne hors ligne.'
-        + (data.vad ? '' : ' Détection de voix indisponible.');
-      try { localStorage.setItem('model', model); } catch (e) {}
-      pump();
-    } else if (data.type === 'loaderror') {
-      fail(data.message);
-    } else {
-      const p = waiting.get(data.id);
-      if (!p) return;
-      waiting.delete(data.id);
-      if (data.type === 'result') p.resolve(data.text); else p.reject(new Error(data.message));
-    }
-  };
-  worker.postMessage({ type: 'load', model, device: model.includes('turbo') ? 'webgpu' : 'wasm' });
-}
-
-const transcribe = (audio) => new Promise((resolve, reject) => {
-  const id = ++nextId;
-  waiting.set(id, { resolve, reject });
-  worker.postMessage({ type: 'run', id, audio, language: $('langSelect').value, vad: $('vad').checked }, [audio.buffer]);
-});
-
-/* ---------- Préparation de l'audio ---------- */
-async function decodeAudio(blob) {
-  const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  const buffer = await new Ctx(1, 1, SR).decodeAudioData(await blob.arrayBuffer());
-  const out = buffer.getChannelData(0);   // on mélange sur place pour économiser la mémoire
-  if (buffer.numberOfChannels > 1) {
-    const right = buffer.getChannelData(1);
-    for (let i = 0; i < out.length; i++) out[i] = (out[i] + right[i]) / 2;
-  }
-  return out;
-}
-
-// Passe-haut 80 Hz : retire les vibrations et bruits sourds
-function highPass(audio, cutoff = 80) {
-  const w = (2 * Math.PI * cutoff) / SR, cos = Math.cos(w), alpha = Math.sin(w) / (2 * Math.SQRT1_2);
-  const a0 = 1 + alpha, b0 = (1 + cos) / 2 / a0, b1 = -(1 + cos) / a0, a1 = (-2 * cos) / a0, a2 = (1 - alpha) / a0;
-  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-  for (let i = 0; i < audio.length; i++) {
-    const x = audio[i], y = b0 * x + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
-    x2 = x1; x1 = x; y2 = y1; y1 = y;
-    audio[i] = y;
-  }
-}
-
-// Filtre, ignore le silence et remonte les voix lointaines
-function prepare(audio) {
-  highPass(audio);
-  let sum = 0;
-  const levels = new Uint32Array(1001);
-  for (let i = 0; i < audio.length; i++) {
-    sum += audio[i] * audio[i];
-    levels[Math.min(1000, Math.floor(Math.abs(audio[i]) * 1000))]++;
-  }
-  if (audio.length < SR / 2 || Math.sqrt(sum / audio.length) < 0.002) return false;
-  // niveau atteint par 99,9 % du son : un choc isolé ne bloque pas l'amplification
-  let top = 1000, above = 0;
-  while (top > 0 && above + levels[top] <= audio.length * 0.001) above += levels[top--];
-  const gain = Math.min(15, 0.9 / ((top + 1) / 1000));
-  if (gain > 1) for (let i = 0; i < audio.length; i++) audio[i] = Math.max(-1, Math.min(1, audio[i] * gain));
-  return true;
-}
-
-// Phrases que Whisper invente souvent sur du bruit
-const GHOSTS = /(sous-titr|amara\.org|merci d'avoir regardé|abonnez-vous)[^.!?\n]*[.!?]?/gi;
-
-/* ---------- File de transcription ---------- */
-let again = false;
-async function updateQueueInfo() {
-  const n = await tx('queue', 'readonly', (s) => s.count());
-  $('queueInfo').hidden = $('btnClearQueue').hidden = !n;
-  $('queueInfo').textContent = modelState === 'ready'
-    ? `Transcription : ${n} passage(s) restant(s)…`
-    : `${n} passage(s) en attente : chargez le modèle (étape 1).`;
-}
-
-async function pump() {
-  if (busy) { again = true; return; }
-  if (modelState !== 'ready') return updateQueueInfo();
-  busy = true;
-  keepAwake();
-  try {
-    while (modelState === 'ready' && !(recording && !$('live').checked)) {
-      const [item] = await tx('queue', 'readonly', (s) => s.getAll(null, 1));
-      if (!item) break;
-      await updateQueueInfo();
-      if (item.marker) {
-        appendText(`— ${item.marker} —`);
-      } else {
-        let audio = null;
-        try {
-          audio = item.pcm ? Float32Array.from(item.pcm, (v) => v / 32767) : await decodeAudio(item.blob);
-        } catch (e) { appendText('[passage audio illisible]'); }
-        if (audio && prepare(audio)) {
-          const text = await transcribe(audio);
-          // Annulé pendant le calcul : on n'écrit rien
-          if (!(await tx('queue', 'readonly', (s) => s.count(item.qid)))) continue;
-          appendText(text.replace(GHOSTS, '').trim());
-        }
-      }
-      await save();
-      await tx('queue', 'readwrite', (s) => s.delete(item.qid));
-    }
-  } catch (e) {
-    if (e.message !== 'changement de modèle') {
-      say(`Transcription interrompue : ${e.message}. Rechargez le modèle pour reprendre.`);
-      dropWorker(e.message);
-      refreshModelButton();
-    }
-  } finally {
-    busy = false;
-    keepAwake();
-    await updateQueueInfo();
-    if (again) { again = false; pump(); }
-  }
-}
-
-const enqueue = async (items) => {
-  await tx('queue', 'readwrite', (s) => { items.forEach((i) => s.add(i)); });
-  await updateQueueInfo();
-  pump();
-};
-
-/* ---------- Import : découpe aux moments calmes pour ne pas couper les mots ---------- */
-function quietestPoint(audio, from, to) {
-  const win = SR / 5;
-  let best = to, min = Infinity;
-  for (let i = from; i + win <= to; i += win) {
-    let e = 0;
-    for (let j = i; j < i + win; j++) e += audio[j] * audio[j];
-    if (e < min) { min = e; best = i + win / 2; }
-  }
-  return best;
-}
-
-async function transcribeFile(blob, name, recId = null) {
-  say('Lecture du fichier audio…');
-  try {
-    const audio = await decodeAudio(blob);
-    const items = [{ marker: name, recId }];
-    for (let i = 0; i < audio.length;) {
-      const end = audio.length - i > 29 * SR ? quietestPoint(audio, i + 20 * SR, i + 29 * SR) : audio.length;
-      items.push({ recId, pcm: Int16Array.from(audio.subarray(i, end), (v) => Math.max(-1, Math.min(1, v)) * 32767) });
-      i = end;
-    }
-    say(`${name} : environ ${Math.ceil(audio.length / SR / 60)} min d'audio à transcrire.`);
-    await enqueue(items);
-  } catch (e) {
-    say('Impossible de lire ce fichier (format non pris en charge ou trop long : coupez-le en parties).');
-  }
-}
-$('fileInput').onchange = (e) => {
-  const f = e.target.files[0];
-  if (f) transcribeFile(f, f.name);
-  e.target.value = '';
-};
-
-/* ---------- Enregistrement ---------- */
-const APPLE = /iPad|iPhone|iPod/.test(navigator.userAgent);
-const MIME = (APPLE ? ['audio/mp4', 'audio/webm'] : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'])
-  .find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
-const OPTIONS = { audioBitsPerSecond: 32000, ...(MIME && { mimeType: MIME }) };   // ≈ 15 Mo par heure
-
-let stream, fullRec, segRec, rec, audioCtx, analyser, ticker;
-let stopping = false, full = false, chunkN = 0, elapsed = 0, segTime = 0, last = 0, average = 0, writes = [], enqueued = [];
-const fmt = (ms) => new Date(ms).toISOString().slice(11, 19);
-
-// Petits fichiers autonomes de 18 à 29 s : le texte apparaît pendant le cours
-function startSegment() {
-  const parts = [];
-  const r = new MediaRecorder(stream, OPTIONS);
-  const recId = rec.id;
-  r.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
-  r.done = new Promise((resolve) => {
-    r.onstop = () => {
-      if (parts.length) enqueued.push(enqueue([{ recId, blob: new Blob(parts, { type: r.mimeType }) }]));
-      resolve();
-    };
-  });
-  r.start();
-  segRec = r;
-  segTime = 0;
-}
-
-function tick() {
-  const now = performance.now(), dt = now - last;
-  last = now;
-  if (fullRec.state !== 'recording') return;
-  elapsed += dt;
-  segTime += dt;
-  const data = new Float32Array(analyser.fftSize);
-  analyser.getFloatTimeDomainData(data);
-  const rms = Math.sqrt(data.reduce((a, v) => a + v * v, 0) / data.length);
-  average = average * 0.97 + rms * 0.03;
-  $('level').style.width = `${Math.min(100, rms * 500)}%`;
-  $('timer').textContent = fmt(elapsed);
-  if (full) say('Stockage plein : arrêtez et exportez.');
-  else if (elapsed > 8000 && average < 0.006) say('Son très faible : rapprochez le téléphone du baffle.');
-  else say(IOS && !wakeLock
-    ? 'Enregistrement en cours. L\'écran peut s\'éteindre : réglez Verrouillage auto sur « Jamais » (Réglages, Luminosité et affichage).'
-    : 'Enregistrement en cours. Gardez l\'écran allumé et l\'application ouverte.');
-  if (segTime > 29000 || (segTime > 18000 && rms < Math.max(0.004, average * 0.5))) {
-    const old = segRec;
-    startSegment();
-    old.stop();
-  }
-}
-
-async function start() {
-  $('btnStart').disabled = true;
-  try {
-    if (!window.MediaRecorder) throw new Error('NotSupported');
-    stream = await navigator.mediaDevices.getUserMedia({
-      // Les filtres d'appel téléphonique effacent les voix lointaines : on les coupe
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 },
-    });
-    rec = { id: Date.now(), title: $('courseTitle').value.trim() || 'Cours', mime: MIME, duration: 0, size: 0 };
-    await tx('recordings', 'readwrite', (s) => s.put(rec));
-    full = false; chunkN = 0; elapsed = 0; average = 0.02; writes = []; enqueued = [];
-    await enqueue([{ recId: rec.id, marker: `${rec.title}, ${new Date(rec.id).toLocaleString('fr-FR')}` }]);
-
-    // Enregistrement complet, sauvegardé toutes les 5 s
-    const current = rec;
-    fullRec = new MediaRecorder(stream, OPTIONS);
-    fullRec.ondataavailable = (e) => {
-      if (!e.data.size) return;
-      current.mime = fullRec.mimeType || current.mime;
-      current.size += e.data.size;
-      current.duration = elapsed;
-      writes.push(tx('chunks', 'readwrite', (s) => s.put({ recId: current.id, n: chunkN++, blob: e.data }))
-        .then(() => tx('recordings', 'readwrite', (s) => s.put(current)))
-        .catch(() => { full = true; }));
-    };
-    fullRec.done = new Promise((r) => { fullRec.onstop = r; });
-    fullRec.start(5000);
-    startSegment();
-
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    await audioCtx.resume();
-    analyser = audioCtx.createAnalyser();
-    audioCtx.createMediaStreamSource(stream).connect(analyser);
-
-    recording = true;
-    keepAwake();
-    last = performance.now();
-    ticker = setInterval(tick, 200);
-    stream.getAudioTracks()[0].onended = () => { if (recording) stop(); };
-    $('btnPause').disabled = $('btnStop').disabled = false;
-    say('Enregistrement en cours.');
-  } catch (err) {
-    if (stream) stream.getTracks().forEach((t) => t.stop());
-    $('btnStart').disabled = false;
-    say(err.name === 'NotAllowedError' ? 'Micro refusé : autorisez-le dans les réglages du navigateur.'
-      : `Impossible d'enregistrer (${err.name || err.message}).`);
-  }
-}
-
-function pause() {
-  const resume = fullRec.state === 'paused';
-  [fullRec, segRec].forEach((r) => (resume ? r.resume() : r.pause()));
-  $('btnPause').textContent = resume ? 'Pause' : 'Reprendre';
-  if (!resume) say('En pause.');
-}
-
-async function stop() {
-  if (stopping) return;
-  stopping = true;
-  clearInterval(ticker);
-  $('btnPause').disabled = $('btnStop').disabled = true;
-  $('btnPause').textContent = 'Pause';
-  if (segRec.state !== 'inactive') segRec.stop();
-  if (fullRec.state !== 'inactive') fullRec.stop();
-  await Promise.all([fullRec.done, segRec.done]);
-  await Promise.all([...writes, ...enqueued]);
-  stream.getTracks().forEach((t) => t.stop());
-  audioCtx.close();
-  recording = stopping = false;
-  rec.duration = elapsed;
-  await tx('recordings', 'readwrite', (s) => s.put(rec));
-  $('btnStart').disabled = false;
-  $('level').style.width = '0';
-  say('Cours enregistré. Exportez l\'audio ou attendez la fin de la transcription.');
-  keepAwake();
-  renderList();
-  pump();
-}
-
-/* ---------- Fichiers : export et partage ---------- */
-const safeName = (s) => s.replace(/[^\p{L}\p{N} _-]/gu, ' ').replace(/\s+/g, ' ').trim() || 'cours';
-function download(blob, name) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-}
-const textFile = (content, name) => new File(['﻿' + content], name, { type: 'text/plain' });
-
-async function share(content, suffix) {
-  const title = $('courseTitle').value.trim() || 'Notes de cours';
-  const file = textFile(`${title}\n\n${content}`, `${safeName(title)}${suffix}.txt`);
-  try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ title, files: [file] });
-    } else if (navigator.share) {
-      await navigator.share({ title, text: `${title}\n\n${content}` });
-    } else {
-      await navigator.clipboard.writeText(`${title}\n\n${content}`);
-      say('Texte copié : collez-le dans le groupe de promo.');
-    }
-  } catch (e) {
-    if (e.name !== 'AbortError') { download(file, file.name); say('Partage impossible : fichier téléchargé.'); }
-  }
-}
-function exportText(content, suffix) {
-  const title = $('courseTitle').value.trim() || 'Notes de cours';
-  const file = textFile(`${title}\n\n${content}`, `${safeName(title)}${suffix}.txt`);
-  download(file, file.name);
-}
-
-/* ---------- Liste des enregistrements ---------- */
-async function recordingBlob(r) {
-  const chunks = await tx('chunks', 'readonly', (s) => s.getAll(chunksOf(r.id)));
-  return new Blob(chunks.map((c) => c.blob), { type: r.mime || 'audio/webm' });
-}
-async function renderList() {
-  const all = (await tx('recordings', 'readonly', (s) => s.getAll())).reverse();
-  const list = $('recList');
-  list.textContent = '';
-  if (!all.length) list.innerHTML = '<p class="small">Aucun enregistrement.</p>';
-  for (const r of all) {
-    const div = document.createElement('div');
-    div.className = 'rec';
-    div.append(`${r.title} · ${new Date(r.id).toLocaleDateString('fr-FR')} · ${fmt(r.duration)} · ${(r.size / 1e6).toFixed(1)} Mo`);
-    const row = document.createElement('div');
-    row.className = 'row';
-    const add = (label, action) => {
-      const b = document.createElement('button');
-      b.textContent = label;
-      b.onclick = action;
-      row.append(b);
-    };
-    const ext = /mp4/.test(r.mime) ? 'm4a' : /ogg/.test(r.mime) ? 'ogg' : 'webm';
-    const name = `${safeName(r.title)} ${new Date(r.id).toISOString().slice(0, 10)}.${ext}`;
-    add('Écouter', async () => {
-      const p = $('audioPlayer');
-      URL.revokeObjectURL(p.src);
-      p.src = URL.createObjectURL(await recordingBlob(r));
-      p.hidden = false;
-      p.onloadedmetadata = () => {
-        if (p.duration !== Infinity) return p.play().catch(() => {});
-        p.ontimeupdate = () => { p.ontimeupdate = null; p.currentTime = 0; p.play().catch(() => {}); };
-        p.currentTime = 1e101;
-      };
-    });
-    add('Exporter', async () => download(await recordingBlob(r), name));
-    add('Transcrire', async () => transcribeFile(await recordingBlob(r), r.title, r.id));
-    add('Supprimer', async () => {
-      if (recording && rec.id === r.id) return say('Arrêtez d\'abord l\'enregistrement.');
-      if (!confirm(`Supprimer définitivement l'audio « ${r.title} » ?`)) return;
-      await tx('chunks', 'readwrite', (s) => s.delete(chunksOf(r.id)));
-      await tx('recordings', 'readwrite', (s) => s.delete(r.id));
-      const queued = await tx('queue', 'readonly', (s) => s.getAll());
-      await tx('queue', 'readwrite', (s) => { queued.filter((q) => q.recId === r.id).forEach((q) => s.delete(q.qid)); });
-      renderList();
-      updateQueueInfo();
-    });
-    div.append(row);
-    list.append(div);
-  }
-}
-
-/* ---------- Nettoyage des hésitations ---------- */
-function cleanText(text) {
-  return text
-    // vraies hésitations
-    .replace(/(^|[^\p{L}])(?:euh+|heu+|hum+|hmm+|bah)(?!\p{L}),?/giu, '$1')
-    .replace(/,[ \t]*(?:bon|voilà|enfin bref|hein)[ \t]*(?=[.!?…])/giu, '')
-    // « bon », « voilà »… seulement quand ils sont isolés par la ponctuation
-    // (« un bon contrat » reste intact)
-    .replace(/(^|[.,;!?…][ \t]*)(?:bon|bon ben|voilà|donc voilà|enfin bref|hein)[ \t]*[,.]/gimu, '$1')
-    .replace(/[ \t]{2,}/g, ' ')
-    .replace(/[ \t]+([,.])/g, '$1')
-    .replace(/,\s*([,.])/g, '$1')
-    .replace(/^[ \t]+|[ \t]+$/gm, '')
-    .replace(/(^|[.!?…][ \t]+)(\p{Ll})/gmu, (m, a, b) => a + b.toUpperCase());
-}
-
-/* ---------- Résumé hors ligne ---------- */
-const STOP = new Set(('les des une est sont était ont avec pour dans sur sous par qui que quoi dont où mais donc car '
-  + 'comme plus moins très bien aussi alors ainsi cette ces son ses leur leurs nous vous ils elles elle lui '
-  + 'aux pas tout tous toute toutes être avoir fait faire peut peuvent quand parce entre après avant chez '
-  + 'voilà bon euh cela ceci celui celle ceux notre votre même encore déjà deux dire dit soit sans vers '
-  + 'the and that this with for are was have from you not can will which '
-  + 'oyo mpe nde kaka yango bango biso bino wana mpo soki kasi kwa hii hiyo kama lakini').split(' '));
-const CUES = /défini|on appelle|c'est-à-dire|à retenir|retenez|important|essentiel|examen|interrogation|en conclusion|en résumé|principe|théorème|article \d+|par conséquent/i;
-const KEY = /on appelle|se définit|est défini|définition|à retenir|retenez|examen|interrogation/i;
-
-function summarize(text, ratio) {
-  const list = text.replace(/([.!?…])[ \t]+/g, '$1\n').split('\n')
-    .map((s) => s.trim())
-    .filter((s) => s && !/^(—.*—|\[.*\])$/.test(s))
-    .flatMap((s) => {                              // texte sans ponctuation
-      const w = s.split(/\s+/);
-      if (w.length <= 60) return [s];
-      const out = [];
-      for (let i = 0; i < w.length; i += 30) out.push(w.slice(i, i + 30).join(' '));
-      return out;
-    });
-  if (list.length < 8) return null;
-
-  const tokens = list.map((s) => new Set((s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []).filter((w) => !STOP.has(w))));
-  const freq = new Map();
-  tokens.forEach((t) => t.forEach((w) => freq.set(w, (freq.get(w) || 0) + 1)));
-  const score = tokens.map((t, i) => {
-    if (t.size < 4) return 0;
-    let s = 0;
-    t.forEach((w) => { s += Math.log(freq.get(w)); });
-    return (s / Math.sqrt(t.size)) * (CUES.test(list[i]) ? 1.5 : 1);
-  });
-
-  // On choisit dans chaque partie du cours pour couvrir tout le contenu
-  const total = Math.min(500, Math.max(5, Math.round(list.length * ratio)));
-  const parts = Math.min(20, Math.max(1, Math.round(list.length / 100)));
-  const picked = [];
-  const similar = (a, b) => {
-    let common = 0;
-    tokens[a].forEach((w) => { if (tokens[b].has(w)) common++; });
-    return common / (tokens[a].size + tokens[b].size - common) > 0.6;
-  };
-  const sections = [];
-  for (let p = 0; p < parts; p++) {
-    const from = Math.floor((p * list.length) / parts), to = Math.floor(((p + 1) * list.length) / parts);
-    const order = [];
-    for (let i = from; i < to; i++) if (score[i] > 0) order.push(i);
-    order.sort((a, b) => score[b] - score[a]);
-    const chosen = [];
-    for (const i of order) {
-      if (chosen.length >= Math.ceil(total / parts)) break;
-      if (!picked.some((j) => similar(i, j))) { chosen.push(i); picked.push(i); }
-    }
-    if (chosen.length) sections.push(chosen.sort((a, b) => a - b));
-  }
-
-  const keywords = [...freq].sort((a, b) => b[1] - a[1]).slice(0, 12).map((x) => x[0]);
-  const key = picked.filter((i) => KEY.test(list[i])).sort((a, b) => a - b).slice(0, 30);
-  let out = `RÉSUMÉ (${picked.length} phrases sur ${list.length})\n\nMots-clés : ${keywords.join(', ')}\n`;
-  if (key.length) out += `\nÀ RETENIR\n${key.map((i) => '• ' + list[i]).join('\n')}\n`;
-  sections.forEach((s, n) => {
-    out += `\n${sections.length > 1 ? `PARTIE ${n + 1}` : 'POINTS PRINCIPAUX'}\n${s.map((i) => '• ' + list[i]).join('\n')}\n`;
-  });
-  return out;
-}
-
-/* ---------- Boutons ---------- */
-let beforeClean = '';
-$('btnStart').onclick = start;
-$('btnPause').onclick = pause;
-$('btnStop').onclick = stop;
-$('btnModel').onclick = async () => {
-  if (modelState === 'ready') return;
-  if (IOS && !INSTALLED && !(await isCached($('modelSelect').value).catch(() => false))
-      && !confirm('Vous êtes dans Safari : le modèle téléchargé ici ne sera pas disponible dans l\'application installée sur l\'écran d\'accueil.\n\n'
-        + 'Installez d\'abord l\'application, puis téléchargez le modèle depuis son icône.\n\nTélécharger quand même ici ?')) return;
-  loadModel();
-};
-$('modelSelect').onchange = async () => {
-  dropWorker('changement de modèle');
-  $('modelBar').hidden = true;
-  if (await refreshModelButton()) loadModel();
-  else $('modelStatus').textContent = 'Ce modèle n\'est pas encore sur le téléphone.';
-  updateQueueInfo();
-};
-$('live').onchange = pump;
-$('btnClearQueue').onclick = async () => {
-  if (!confirm('Abandonner les passages en attente ? L\'audio enregistré est conservé.')) return;
-  await tx('queue', 'readwrite', (s) => s.clear());
-  updateQueueInfo();
-};
-$('transcriptArea').oninput = () => { updateSize(); saveSoon(); };
-$('summaryArea').oninput = $('courseTitle').oninput = saveSoon;
-$('btnClean').onclick = () => {
-  beforeClean = $('transcriptArea').value;
-  $('transcriptArea').value = cleanText(beforeClean);
-  $('btnUndo').hidden = false;
-  updateSize(); save(); say('Texte nettoyé.');
-};
-$('btnUndo').onclick = () => {
-  $('transcriptArea').value = beforeClean;
-  $('btnUndo').hidden = true;
-  updateSize(); save();
-};
-$('btnErase').onclick = () => {
-  if (!confirm('Effacer tout le texte et le résumé ? Exportez-les d\'abord si nécessaire.')) return;
-  $('transcriptArea').value = $('summaryArea').value = '';
-  $('summaryBox').hidden = true;
-  $('btnUndo').hidden = true;
-  updateSize(); save();
-};
-$('btnExport').onclick = () => exportText($('transcriptArea').value, '');
-$('btnShare').onclick = () => share($('transcriptArea').value, '');
-$('btnSummary').onclick = () => {
-  const out = summarize($('transcriptArea').value, Number($('ratio').value));
-  if (!out) return say('Texte trop court pour un résumé (8 phrases minimum).');
-  $('summaryArea').value = out;
-  $('summaryBox').hidden = false;
-  save();
-  $('summaryBox').scrollIntoView({ behavior: 'smooth' });
-};
-$('btnExportSum').onclick = () => exportText($('summaryArea').value, ' resume');
-$('btnShareSum').onclick = () => share($('summaryArea').value, ' resume');
-
-/* ---------- Installation (iPhone : manuelle ; Android : bouton) ---------- */
-const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const INSTALLED = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-let installEvent = null;
-function showInstall() {
-  let later = false;
-  try { later = localStorage.getItem('installLater') === '1'; } catch (e) {}
-  const box = $('installBox');
-  box.hidden = true;
-  if (INSTALLED || later) return;
-  if (IOS) {
-    $('installText').textContent = 'Installer sur iPhone : touchez le bouton Partager (carré avec une flèche), puis « Sur l\'écran d\'accueil ». '
-      + 'Ouvrez ensuite l\'application depuis son icône et téléchargez le modèle à ce moment-là : Safari et l\'application installée ne partagent pas leurs fichiers.';
-    box.hidden = false;
-  } else if (installEvent) {
-    $('installText').textContent = 'Installez l\'application pour l\'utiliser hors ligne, comme une application normale.';
-    $('btnInstall').hidden = false;
-    box.hidden = false;
-  }
-}
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; showInstall(); });
-addEventListener('appinstalled', () => { installEvent = null; $('installBox').hidden = true; });
-$('btnInstall').onclick = async () => {
-  if (!installEvent) return;
-  installEvent.prompt();
-  await installEvent.userChoice.catch(() => {});
-  installEvent = null;
-  $('installBox').hidden = true;
-};
-$('btnHideInstall').onclick = () => {
-  $('installBox').hidden = true;
-  try { localStorage.setItem('installLater', '1'); } catch (e) {}
-};
-
-const net = () => { $('netStatus').textContent = navigator.onLine ? 'En ligne' : 'Hors ligne'; };
-addEventListener('online', net);
-addEventListener('offline', net);
-addEventListener('beforeunload', (e) => { if (recording) e.preventDefault(); });
-
-(async () => {
-  net();
-  showInstall();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  try { db = await openDB(); } catch (e) {
-    $('btnStart').disabled = true;
-    return say('Stockage indisponible : quittez la navigation privée.');
-  }
-  const state = await tx('kv', 'readonly', (s) => s.get('state'));
-  if (state) {
-    $('courseTitle').value = state.title || '';
-    $('transcriptArea').value = state.text || '';
-    $('summaryArea').value = state.summary || '';
-    $('summaryBox').hidden = !state.summary;
-  }
-  updateSize();
-  await renderList();
-  await updateQueueInfo();
-  // Large v3 Turbo n'est proposé que si la puce graphique est utilisable
-  try { if (await navigator.gpu.requestAdapter()) $('optTurbo').disabled = false; } catch (e) {}
-  try {
-    const m = localStorage.getItem('model');
-    const option = m && [...$('modelSelect').options].find((o) => o.value === m);
-    if (option && !option.disabled) $('modelSelect').value = m;
-  } catch (e) {}
-  // Rechargement automatique seulement si aucun téléchargement n'est nécessaire
-  if (await refreshModelButton()) loadModel();
-})();
-</script>
+<script src="config.js"></script>
+<script src="medscroll.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
