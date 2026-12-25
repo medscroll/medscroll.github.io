@@ -176,6 +176,8 @@ const MOBILE = IOS || (navigator.userAgentData && typeof navigator.userAgentData
 // L'identifiant est le dépôt de la version « processeur » : les choix déjà enregistrés restent valables.
 // gpu = version pour carte graphique (WebGPU), plus lourde à télécharger, expérimentale.
 const MODELS = [
+  { id: 'parakeet', nom: 'Parakeet (rapide)', taille: '≈ 700 Mo', niveau: 2, para: true,
+    desc: 'Conseillé pour les cours en français (8 Go ou ordinateur). Ne comprend ni le lingala ni le swahili : les passages douteux sont signalés.' },
   { id: 'Xenova/whisper-tiny', nom: 'Léger', taille: '≈ 45 Mo', niveau: 0,
     desc: 'Rapide, mais beaucoup d\'erreurs en français. À garder pour dépanner.' },
   { id: 'Xenova/whisper-base', nom: 'Moyen', taille: '≈ 80 Mo', niveau: 1,
@@ -213,7 +215,7 @@ function clearFailed(id, gpuMode) {
 
 // Le modèle le plus capable que l'appareil peut porter
 function recommended() {
-  const order = ['onnx-community/whisper-large-v3-turbo', 'Xenova/whisper-small', 'Xenova/whisper-base', 'Xenova/whisper-tiny'];
+  const order = [...(['lingala', 'swahili'].includes($('langSelect').value) ? [] : ['parakeet']), 'onnx-community/whisper-large-v3-turbo', 'Xenova/whisper-small', 'Xenova/whisper-base', 'Xenova/whisper-tiny'];
   const failed = failedList();
   return order.find((id) => { const m = modelInfo(id); return allowed(m) && !pcOnly(m) && !failed.includes(id); }) || 'Xenova/whisper-tiny';
 }
@@ -248,11 +250,15 @@ const SPECS = {
     : { repo: m.gpu.repo, device: 'webgpu', dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' }, mode: 'gpu', taille: m.gpu.taille }),
 };
 function spec(m) {            // version utilisée en ce moment
+  if (m.para) {
+    const gpu = !MOBILE && device.gpu && !gpuFailedList().includes(m.id);
+    return { repo: m.id, para: true, device: gpu ? 'webgpu' : 'wasm', dtype: {}, mode: gpu ? 'gpu' : 'cpu', taille: gpu ? '≈ 1,3 Go' : m.taille };
+  }
   if (m.gpuOnly) return SPECS.gpu(m);
   if (m.gpu && gpuWanted() && !gpuFailedList().includes(m.id)) return SPECS.gpu(m);
   return SPECS.cpu(m);
 }
-const variants = (m) => (m.gpuOnly ? [SPECS.gpu(m)] : m.gpu ? [SPECS.cpu(m), SPECS.gpu(m)] : [SPECS.cpu(m)]);
+const variants = (m) => (m.para ? [spec(m)] : m.gpuOnly ? [SPECS.gpu(m)] : m.gpu ? [SPECS.cpu(m), SPECS.gpu(m)] : [SPECS.cpu(m)]);
 const SUFFIX = { fp32: '', q8: '_quantized', q4: '_q4' };
 
 function buildModelSelect(prefer) {
@@ -342,6 +348,7 @@ const waiting = new Map();
 let stat = { audio: 0, calcul: 0 };
 
 async function isCached(sp) {
+  if (sp.para) return store.get('para.' + sp.device) === '1';
   if (!('caches' in window)) return false;
   const keys = await (await caches.open('transformers-cache')).keys();
   return Object.entries(sp.dtype).every(([file, d]) => keys.some((k) =>
@@ -350,6 +357,10 @@ async function isCached(sp) {
 
 async function deleteVariant(m, sp) {
   if (currentModel === m.id && runCfg.mode === sp.mode && worker) dropWorker('changement de modèle');
+  if (sp.para) {
+    store.del('para.wasm'); store.del('para.webgpu');
+    for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) if (/parakeet/i.test(d.name)) indexedDB.deleteDatabase(d.name);
+  }
   if ('caches' in window) {
     const c = await caches.open('transformers-cache');
     for (const k of await c.keys()) if (k.url.includes('/' + sp.repo + '/')) await c.delete(k);
@@ -476,6 +487,7 @@ async function loadModel() {
         + (sp.mode === 'gpu' ? ' Mode carte graphique.' : currentThreads > 1 ? ` ${currentThreads} cœurs utilisés.` : '')
         + (data.vad ? '' : ' Détection de voix indisponible.');
       store.set('model', model);
+      if (sp.para) store.set('para.' + sp.device, '1');
       suivre('modele_pret', { modele: info.nom, mode: sp.mode, coeurs: currentThreads, secondes: (performance.now() - dlStart) / 1000, deja: wasCached ? 1 : 0 });
       updateNotice();
       renderModelList();
@@ -490,7 +502,7 @@ async function loadModel() {
       if (data.type === 'result') p.resolve(data.text); else p.reject(new Error(data.message));
     }
   };
-  worker.postMessage({ type: 'load', model: sp.repo, device: sp.device, dtype: sp.dtype, threads });
+  worker.postMessage({ type: 'load', engine: sp.para ? 'parakeet' : 'whisper', model: sp.repo, device: sp.device, dtype: sp.dtype, threads });
 }
 
 const transcribe = (audio) => new Promise((resolve, reject) => {
@@ -1548,6 +1560,8 @@ addEventListener('beforeunload', (e) => { if (recording) e.preventDefault(); });
   try { device.gpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (e) {}
   computeLevel();
   checkCrash();
+  // Vitesse : plusieurs cœurs d'office sur les appareils solides (actif à la prochaine ouverture)
+  if (store.get('mt') === null && device.level === 2 && device.cores >= 4) { store.set('mt', '1'); pushMt(true); }
   $('live').checked = store.get('live') !== null ? store.get('live') === '1' : device.level > 0;
   $('vad').checked = store.get('vad') !== '0';
   const lang = store.get('lang');
