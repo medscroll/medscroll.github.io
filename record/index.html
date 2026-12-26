@@ -74,6 +74,7 @@
     </div>
     <p class="status" id="statusText" style="text-align:center">Prêt. Placez le téléphone près du baffle.</p>
     <p class="status" id="queueInfo" hidden></p>
+    <button class="btn sm" id="btnQueuePause" hidden style="margin:8px 4px 0">Mettre en pause</button>
     <button class="btn sm" id="btnClearQueue" hidden style="margin:8px 4px 0">Annuler les transcriptions en attente</button>
 
     <div class="group">
@@ -105,8 +106,6 @@
       <button class="btn" id="btnUndo" hidden>Annuler le nettoyage</button>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="btn" id="btnExport">Exporter .txt</button>
-      <button class="btn" id="btnShare">Partager</button>
       <button class="btn danger" id="btnErase">Effacer</button>
     </div>
 
@@ -124,8 +123,7 @@
       <div id="summaryBox" hidden style="margin-top:12px">
         <textarea id="summaryArea" aria-label="Résumé"></textarea>
         <div class="row" style="margin-top:8px">
-          <button class="btn" id="btnExportSum">Exporter .txt</button>
-          <button class="btn" id="btnShareSum">Partager</button>
+          <button class="btn" id="btnShareSum">Télécharger le résumé (.medscroll)</button>
         </div>
       </div>
     </div>
@@ -188,6 +186,7 @@
       <h2>Application</h2>
       <div class="list">
         <button class="line tapline" id="btnInstallSet" hidden><span><b>Installer l'application</b><span>Fonctionne hors ligne, comme une application normale</span></span></button>
+        <button class="line tapline" id="btnTuto"><span><b>Tutoriel</b><span>Utilisation, installation et limites</span></span></button>
         <button class="line tapline" id="btnNews"><span><b>Nouveautés</b><span>Annonces de l'équipe</span></span></button>
         <label class="sw-row" style="border-top:1px solid var(--line)"><span>Statistiques anonymes<small>Jamais d'audio, de texte ni de titre de cours</small></span><input type="checkbox" class="sw" id="statsSw" checked></label>
         <div class="line"><span><b>Version</b></span><span id="versionInfo"></span></div>
@@ -209,7 +208,7 @@
   <div class="rd-bar">
     <button id="rdBack" aria-label="Retour"><svg class="ic"><use href="#i-back"/></svg></button>
     <b id="rdTitle"></b>
-    <button id="rdShare" aria-label="Partager le cours"><svg class="ic"><use href="#i-share"/></svg></button>
+    <button id="rdShare" aria-label="Télécharger le cours"><svg class="ic"><use href="#i-share"/></svg></button>
   </div>
   <div class="rd-scroll" id="rdScroll"><div id="rdBody"></div></div>
 </div>

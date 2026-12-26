@@ -1,4 +1,4 @@
-const APP = 'coursnote-app-v7';
+const APP = 'coursnote-app-v10';
 const CDN = 'coursnote-cdn-v2';        // moteur de transcription, gardé pour le hors ligne
 const INBOX = 'inbox-medscroll';       // fichiers reçus par « Partager vers CoursNote »
 const FLAGS = 'flag-mt';               // présence d'une entrée = mode multi-cœurs demandé

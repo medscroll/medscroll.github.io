@@ -437,6 +437,7 @@ async function loadModel() {
       setTimeout(r, 3000);
     });
   }
+  import(BUNNY).catch(() => {});      // gardé par le service worker pour le hors ligne
   const model = $('modelSelect').value, info = modelInfo(model), sp = spec(info);
   const threads = sp.mode === 'cpu' ? threadsWanted() : 1;
   runCfg = { mode: sp.mode, mt: threads > 1 };
@@ -558,15 +559,17 @@ const GHOSTS = /(sous-titr|amara\.org|merci d'avoir regardé|abonnez-vous)[^.!?\
 
 /* ---------- File de transcription ---------- */
 let again = false;
+let qPaused = store.get('qPaused') === '1';
 async function updateQueueInfo() {
   const n = await tx('queue', 'readonly', (s) => s.count());
   const sd = modelState === 'ready' && currentModel ? speedStore()[speedKey(currentModel, runCfg.mode, currentThreads)] : null;
   const rate = sd && sd.a >= 10 ? ` (1 min d'audio ≈ ${fmtDur((sd.c / sd.a) * 60)})` : '';
-  const text = modelState === 'ready'
+  const text = qPaused ? `En pause : ${n} passage(s) en attente.` : modelState === 'ready'
     ? `Transcription : ${n} passage(s) restant(s)…${rate}`
     : `${n} passage(s) en attente : chargez un modèle dans Réglages.`;
   ['queueInfo', 'queueInfo2'].forEach((id) => { $(id).hidden = !n; $(id).textContent = text; });
-  $('btnClearQueue').hidden = !n;
+  $('btnClearQueue').hidden = $('btnQueuePause').hidden = !n;
+  $('btnQueuePause').textContent = qPaused ? 'Reprendre' : 'Mettre en pause';
 }
 
 async function pump() {
@@ -575,7 +578,7 @@ async function pump() {
   busy = true;
   keepAwake();
   try {
-    while (modelState === 'ready' && !(recording && !$('live').checked)) {
+    while (!qPaused && modelState === 'ready' && !(recording && !$('live').checked)) {
       const [item] = await tx('queue', 'readonly', (s) => s.getAll(null, 1));
       if (!item) break;
       await updateQueueInfo();
@@ -638,8 +641,7 @@ const enqueue = async (items) => {
 };
 
 /* ---------- Import : découpe aux moments calmes pour ne pas couper les mots ---------- */
-function quietestPoint(audio, from, to) {
-  const win = SR / 5;
+function quietestPoint(audio, from, to, win = SR / 5) {
   let best = to, min = Infinity;
   for (let i = from; i + win <= to; i += win) {
     let e = 0;
@@ -649,7 +651,62 @@ function quietestPoint(audio, from, to) {
   return best;
 }
 
+/* Longs fichiers (4 h) : décodage au fil de l'eau, moins d'une minute de son en mémoire à la fois */
+const BUNNY = 'https://cdn.jsdelivr.net/npm/mediabunny@1.24.0/+esm';
+
+async function to16k(samples, rate) {
+  const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const ctx = new Ctx(1, Math.max(1, Math.round((samples.length * SR) / rate)), SR);
+  const buffer = ctx.createBuffer(1, samples.length, rate);
+  buffer.copyToChannel(samples, 0);
+  const src = ctx.createBufferSource();
+  src.buffer = buffer; src.connect(ctx.destination); src.start();
+  const out = (await ctx.startRendering()).getChannelData(0);
+  return Int16Array.from(out, (v) => Math.max(-1, Math.min(1, v)) * 32767);
+}
+
+async function streamFile(blob, name, recId, state) {
+  const { Input, ALL_FORMATS, BlobSource, AudioBufferSink } = await import(BUNNY);
+  const track = await new Input({ source: new BlobSource(blob), formats: ALL_FORMATS }).getPrimaryAudioTrack();
+  if (!track || !(await track.canDecode())) throw new Error('format');
+  let acc, rate = 0, len = 0, seconds = 0;
+  const emit = async (end) => {
+    const pcm = await to16k(acc.slice(0, end), rate);
+    acc.copyWithin(0, end, len); len -= end;
+    if (!state.n) await enqueue([{ marker: name, recId }]);
+    await enqueue([{ recId, pcm }]);
+    state.n++; seconds += end / rate;
+    say(`${name} : ${Math.round(seconds / 60)} min lues…`);
+  };
+  for await (const { buffer } of new AudioBufferSink(track).buffers()) {
+    if (!rate) { rate = buffer.sampleRate; acc = new Float32Array(rate * 40); }
+    const left = buffer.getChannelData(0);
+    const right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : left;
+    for (let i = 0; i < left.length;) {
+      const n = Math.min(left.length - i, acc.length - len);
+      for (let j = 0; j < n; j++) acc[len + j] = (left[i + j] + right[i + j]) / 2;
+      len += n; i += n;
+      while (len >= 30 * rate) await emit(quietestPoint(acc, 20 * rate, 29 * rate, Math.floor(rate / 5)));
+    }
+  }
+  if (len) await emit(len);
+  if (!state.n) throw new Error('vide');
+  say(`${name} : ${Math.ceil(seconds / 60)} min d'audio à transcrire.`);
+  suivre('import_audio', { minutes: seconds / 60 });
+}
+
 async function transcribeFile(blob, name, recId = null) {
+  say('Lecture du fichier audio…');
+  const state = { n: 0 };
+  try {
+    await streamFile(blob, name, recId, state);
+  } catch (e) {
+    if (state.n) say(`Lecture interrompue après ${state.n} passages : ${e.message}`);
+    else await transcribeWhole(blob, name, recId);    // ancienne méthode, pour les fichiers courts
+  }
+}
+
+async function transcribeWhole(blob, name, recId = null) {
   say('Lecture du fichier audio…');
   try {
     const audio = await decodeAudio(blob);
@@ -824,32 +881,6 @@ function download(blob, name) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
-const textFile = (content, name) => new File(['﻿' + content], name, { type: 'text/plain' });
-
-async function share(content, suffix) {
-  const title = $('courseTitle').value.trim() || 'Notes de cours';
-  const file = textFile(`${title}\n\n${content}`, `${safeName(title)}${suffix}.txt`);
-  suivre('partage_txt');
-  try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ title, files: [file] });
-    } else if (navigator.share) {
-      await navigator.share({ title, text: `${title}\n\n${content}` });
-    } else {
-      await navigator.clipboard.writeText(`${title}\n\n${content}`);
-      toast('Texte copié : collez-le dans le groupe de promo.');
-    }
-  } catch (e) {
-    if (e.name !== 'AbortError') { download(file, file.name); toast('Partage impossible : fichier téléchargé.'); }
-  }
-}
-function exportText(content, suffix) {
-  const title = $('courseTitle').value.trim() || 'Notes de cours';
-  const file = textFile(`${title}\n\n${content}`, `${safeName(title)}${suffix}.txt`);
-  suivre('export_txt');
-  download(file, file.name);
-}
-
 /* ---------- Liste des enregistrements ---------- */
 async function recordingBlob(r) {
   const chunks = await tx('chunks', 'readonly', (s) => s.getAll(chunksOf(r.id)));
@@ -1107,18 +1138,33 @@ addEventListener('popstate', () => { if (readerOpen) closeReader(true); });
 $('rdBack').onclick = () => closeReader(false);
 $('rdShare').onclick = () => readerRec && shareCourse(readerRec);
 
-async function shareCourse(rec) {
-  const file = new File([rec.bytes], `${safeName(rec.titre)}.medscroll`, { type: 'application/octet-stream' });
+// Le fichier garde son vrai nom : Chrome ne permet pas de le partager directement, on l'enregistre dans le téléphone
+function shareCourse(rec) {
+  const name = `${safeName(rec.titre)}.medscroll`;
   suivre('cours_partage');
-  const fallback = () => {
-    download(file, file.name);
-    toast('Fichier .medscroll téléchargé : envoyez-le depuis vos fichiers (WhatsApp, Bluetooth…).', 7000);
-  };
-  try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ title: rec.titre, files: [file] });
-    else fallback();
-  } catch (e) { if (e.name !== 'AbortError') fallback(); }
+  download(new File([rec.bytes], name, { type: 'application/octet-stream' }), name);
+  toast(`« ${name} » est dans Téléchargements. Sur WhatsApp : trombone, puis Document.`, 8000);
 }
+
+// Résumé partagé comme cours .medscroll fait de points
+async function shareSummary() {
+  const points = $('summaryArea').value.split('\n').map((l) => l.trim())
+    .filter((l) => l && !/^(à retenir|partie \d+|points principaux|mots-clés\s*:.*)$/i.test(l))
+    .map((l) => l.replace(/^•\s*/, '').slice(0, 500));
+  if (!points.length) return toast('Le résumé est vide.');
+  try {
+    const course = MedScroll.fromTranscript({
+      titre: `${$('courseTitle').value.trim() || 'Cours'} (résumé)`, matiere: $('courseSubject').value.trim(),
+      texte: points[0], theme: { accent: '#4cc38a', style: 'sobre' },
+    });
+    course.sections = [];
+    for (let i = 0; i < points.length; i += 100) course.sections.push({ type: 'liste', items: points.slice(i, i + 100) });
+    const bytes = await MedScroll.encode(course);
+    await saveCourse(course, bytes);
+    shareCourse({ titre: course.titre, bytes });
+  } catch (e) { toast('Impossible de partager le résumé : ' + (e.message || 'erreur')); }
+}
+$('btnShareSum').onclick = shareSummary;
 
 const PRESETS = [['#4cc38a', 'Vert'], ['#5aa9e6', 'Bleu'], ['#e0a93b', 'Ambre'], ['#e8735a', 'Corail'], ['#a78bfa', 'Violet']];
 async function makeCourse() {
@@ -1162,7 +1208,7 @@ async function makeCourse() {
     suivre('cours_cree', { paragraphes: course.sections.length, ko: bytes.length / 1024 });
     const next = await ask({
       titre: 'Cours créé', texte: `« ${course.titre} » est dans l'onglet Cours (${Math.max(1, Math.round(bytes.length / 1024))} Ko).`,
-      boutons: [{ id: 'open', label: 'Ouvrir', pri: true }, { id: 'share', label: 'Partager le fichier' }, { id: 'no', label: 'Fermer' }],
+      boutons: [{ id: 'open', label: 'Ouvrir', pri: true }, { id: 'share', label: 'Télécharger .medscroll' }, { id: 'no', label: 'Fermer' }],
     });
     if (next === 'open') { showTab('crs'); openCourse(course.id); }
     else if (next === 'share') shareCourse(await tx('courses', 'readonly', (s) => s.get(course.id)));
@@ -1435,6 +1481,12 @@ $('statsSw').onchange = () => {
   if (CFG.GA_ID) window['ga-disable-' + CFG.GA_ID] = !$('statsSw').checked;
   if ($('statsSw').checked) startStats();
 };
+$('btnQueuePause').onclick = () => {
+  qPaused = !qPaused;
+  store.set('qPaused', qPaused ? '1' : '0');
+  if (qPaused) toast('Pause après le passage en cours.'); else pump();
+  updateQueueInfo();
+};
 $('btnClearQueue').onclick = async () => {
   if (!(await confirmer('Abandonner les passages en attente ?', 'L\'audio enregistré est conservé.', 'Abandonner', true))) return;
   await tx('queue', 'readwrite', (s) => s.clear());
@@ -1460,8 +1512,6 @@ $('btnErase').onclick = async () => {
   $('btnUndo').hidden = true;
   updateSize(); save();
 };
-$('btnExport').onclick = () => exportText($('transcriptArea').value, '');
-$('btnShare').onclick = () => share($('transcriptArea').value, '');
 $('btnSummary').onclick = () => {
   const out = summarize($('transcriptArea').value, Number($('ratio').value));
   if (!out) return toast('Texte trop court pour un résumé (8 phrases minimum).');
@@ -1471,10 +1521,34 @@ $('btnSummary').onclick = () => {
   suivre('resume');
   $('summaryBox').scrollIntoView({ behavior: 'smooth' });
 };
-$('btnExportSum').onclick = () => exportText($('summaryArea').value, ' resume');
-$('btnShareSum').onclick = () => share($('summaryArea').value, ' resume');
 $('btnMakeCourse').onclick = makeCourse;
 $('courseFile').onchange = (e) => { importCourseFiles([...e.target.files]); e.target.value = ''; };
+
+/* ---------- Tutoriel : court, les limites à la fin ---------- */
+const TUTO = [
+  ['Bienvenue dans CoursNote', ['Enregistrez le cours (téléphone près du baffle) ou importez un audio : le texte est écrit sur votre appareil.',
+    'La première fois, téléchargez un modèle dans Réglages (avec internet).']],
+  ['Du son au cours', ['Onglet Texte : corrigez, résumez, puis « Créer le cours ».', 'Téléchargez le cours ou le résumé (.medscroll) et envoyez-le ; vos camarades l’importent dans l’onglet Cours.']],
+  ['Installer l’application', ['Android (Chrome) : menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+    'iPhone (Safari) : bouton Partager, puis « Sur l’écran d’accueil ».', 'Installez d’abord, téléchargez le modèle ensuite.']],
+  ['L’audio : ce qui est possible ou non', ['✅ Enregistrer et importer de longs cours.', '✅ Transcrire sans internet, une fois le modèle téléchargé.',
+    '❌ Enregistrer à coup sûr écran éteint ou application fermée : gardez-la ouverte et branchez le chargeur.',
+    '❌ Garantir un texte sans erreur : relisez. Le lingala est mal compris.',
+    '❌ Être rapide sur un petit téléphone : enregistrez, puis transcrivez sur un appareil puissant.']],
+];
+async function tutoriel() {
+  for (let i = 0; i < TUTO.length; i++) {
+    const [titre, lignes] = TUTO[i];
+    const body = document.createElement('div');
+    lignes.forEach((l) => { const p = document.createElement('p'); p.textContent = l; body.append(p); });
+    const r = await ask({ titre, body, boutons: i === TUTO.length - 1 ? [{ id: 'ok', label: 'J’ai compris', pri: true }]
+      : [{ id: 'next', label: 'Suivant', pri: true }, { id: 'skip', label: 'Voir les limites' }] });
+    if (r === null) return;                 // fermé : il reviendra à la prochaine ouverture
+    if (r === 'skip') i = TUTO.length - 2;
+  }
+  store.set('tuto', '1');
+}
+$('btnTuto').onclick = tutoriel;
 
 /* ---------- Installation (iPhone : manuelle ; Android : bouton) ---------- */
 let installEvent = null;
@@ -1560,6 +1634,7 @@ addEventListener('beforeunload', (e) => { if (recording) e.preventDefault(); });
   try { device.gpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (e) {}
   computeLevel();
   checkCrash();
+  if (store.get('tuto') !== '1') tutoriel();
   // Vitesse : plusieurs cœurs d'office sur les appareils solides (actif à la prochaine ouverture)
   if (store.get('mt') === null && device.level === 2 && device.cores >= 4) { store.set('mt', '1'); pushMt(true); }
   $('live').checked = store.get('live') !== null ? store.get('live') === '1' : device.level > 0;
