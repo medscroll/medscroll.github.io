@@ -24,7 +24,7 @@ function startStats() {
   if (!statsConfigured) {
     statsConfigured = true;
     gtag('js', new Date());
-    gtag('config', CFG.GA_ID, { anonymize_ip: true, send_page_view: false, page_title: 'Medscroll Record' });
+    gtag('config', CFG.GA_ID, { anonymize_ip: true, page_title: 'CoursNote Record' });
   }
   if (statsLoaded || !navigator.onLine) return;
   statsLoaded = true;
