@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="bleu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>STUDIA — Sémiologie médicale</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+.flow{margin:16px 0}.step{border:2px solid var(--p5);background:var(--bg);border-radius:12px;padding:10px 14px;text-align:center}.arw{text-align:center;color:var(--p2);font-weight:700;line-height:1.4}
+.tw{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.5}th,td{border:1px solid var(--bd);padding:8px;text-align:left;vertical-align:top}th{background:var(--bg2);color:var(--p1)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:16px 0}.card{border:1px solid var(--bd);border-top:5px solid var(--p2);border-radius:10px;padding:10px 12px;line-height:1.55}.card b{display:block;color:var(--p1)}
+figure{margin:16px 0;text-align:center}figure svg{max-width:520px}figcaption{font-size:.82rem;color:#555}h3{color:var(--p4);margin:22px 0 6px;font-size:1.1rem}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">STUDIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Sémiologie médicale";
+const slides = [
+{title: "La sémiologie : le langage du médecin", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un patient dit : « Docteur, je m’essouffle et mes pieds gonflent. » Que faire de cette phrase ?</p></div><div class="flow"><div class="step">Plainte du patient</div><div class="arw">↓</div><div class="step"><b>Signes</b> traduits en vocabulaire médical</div><div class="arw">↓</div><div class="step">Regroupement en <b>syndrome</b></div><div class="arw">↓</div><div class="step"><b>Diagnostic</b> de présomption et diagnostic différentiel</div><div class="arw">↓</div><div class="step">Examens complémentaires : confirmer ou infirmer</div><div class="arw">↓</div><div class="step">Traitement, pronostic, surveillance</div></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>La sémiologie étudie les <strong>signes</strong>, la <strong>manière de les recueillir</strong> et la <strong>manière de les présenter</strong> pour arriver au diagnostic. C’est le pont entre les sciences de base (anatomie, physiologie) et la clinique.</p></div><div class="cards"><div class="card"><b>Atteinte organique</b><span>Une lésion est décelable. Ex. infarctus du myocarde.</span></div><div class="card"><b>Atteinte fonctionnelle</b><span>Trouble sans lésion décelable. Ex. colopathie fonctionnelle.</span></div></div><p>La maladie peut être définie par sa cause, une lésion, un mécanisme ou un ensemble de critères. La <strong>nosologie</strong> les classe (Classification internationale des maladies de l’OMS).</p><div class="bloc theorie"><div class="bloc-label">Six niveaux d’organisation</div><p>Corps humain : chimique → cellulaire → tissulaire → organe → système → organisme. L’atteinte commence souvent par une phase <strong>infra-clinique</strong> (dépistage), puis devient <strong>clinique</strong>.</p></div>`},
+{title: "Le vocabulaire des signes", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Fièvre, fatigue, puis paralysie d’un bras : tous les signes n’ont pas le même poids.</p></div><div class="tw"><table><tr><th>Terme</th><th>Sens</th><th>Exemple</th></tr><tr><td>Symptôme (signe fonctionnel)</td><td>ressenti et raconté par le patient</td><td>douleur, dysphagie</td></tr><tr><td>Signe physique</td><td>constaté par l’examinateur</td><td>souffle, râles, rougeur</td></tr><tr><td>Signe paraclinique</td><td>fourni par un examen</td><td>radiographie, LCR, échographie</td></tr><tr><td>Signe général</td><td>retentissement sur tout l’organisme</td><td>fièvre, asthénie, amaigrissement</td></tr><tr><td>Signe focal</td><td>limité à un territoire</td><td>paralysie d’un bras</td></tr><tr><td>Signe sensible</td><td>présent chez presque tous les malades : son absence rassure</td><td>douleur abdominale dans l’appendicite</td></tr><tr><td>Signe spécifique</td><td>quasi absent hors de la maladie : sa présence oriente fort</td><td>trismus et tétanos</td></tr><tr><td>Signe pathognomonique</td><td>à lui seul il signe la maladie</td><td>signe de Koplik et rougeole</td></tr><tr><td>Syndrome</td><td>signes habituellement associés</td><td>céphalées, vomissements en jet, raideur de nuque : syndrome méningé</td></tr></table></div><div class="tw"><table><tr><th>Signe général</th><th>Définition</th></tr><tr><td>Fièvre</td><td>température centrale au-dessus de la normale, en règle > 37,5 °C</td></tr><tr><td>Fébricule</td><td>37,5 à 38 °C</td></tr><tr><td>Asthénie</td><td>sensation d’épuisement sans effort qui l’explique</td></tr><tr><td>Amaigrissement</td><td>perte de poids ; significative au-delà de 10 % du poids habituel selon le cours</td></tr><tr><td>Anorexie</td><td>baisse ou perte de l’appétit, globale ou élective</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Une hémiplégie n’est <strong>pas</strong> pathognomonique d’un AVC (tumeur, traumatisme, hypoglycémie peuvent la donner). Beaucoup de cliniciens s’inquiètent déjà d’une perte de 5 % du poids en 6 à 12 mois.</p></div>`},
+{title: "Recueillir les signes", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Aux urgences, un homme arrive en sueur avec une douleur dans la poitrine. Vous n’avez pas 30 minutes.</p></div><div class="tw"><table><tr><th></th><th>Urgence</th><th>Hors urgence</th></tr><tr><td>Interrogatoire</td><td>constantes vitales (PA, pouls, FR, conscience), terrain, signes d’orientation</td><td>écouter d’abord et se taire, puis diriger et questionner ; observer déjà</td></tr><tr><td>Examen</td><td>droit à l’essentiel</td><td>expliquer, mettre en confiance, suivre toutes les étapes</td></tr></table></div><div class="cards"><div class="card"><b>Inspection</b><span>La vue.</span></div><div class="card"><b>Palpation</b><span>Le toucher.</span></div><div class="card"><b>Percussion</b><span>Toucher et ouïe.</span></div><div class="card"><b>Auscultation</b><span>L’ouïe, le plus souvent avec le stéthoscope.</span></div></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>L’examen physique sert à : vérifier ce que l’anamnèse suggère, chercher des signes que le patient n’a pas remarqués, compléter les syndromes et passer en revue les autres organes.</p></div><div class="tw"><table><tr><th>Examen complémentaire</th><th>But</th><th>Exemple</th></tr><tr><td>D’orientation</td><td>renforce l’hypothèse</td><td>syndrome inflammatoire</td></tr><tr><td>De confirmation</td><td>donne la certitude</td><td>bacille de Koch dans les crachats</td></tr></table></div><p>Matériel minimal : stéthoscope, tensiomètre, thermomètre, mètre ruban, lampe de poche, marteau à réflexes, aiguille, coton.</p>`},
+{title: "Le dossier médical et l’identité", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Deux patients portent presque le même nom. Sans dossier précis, l’un reçoit le traitement de l’autre.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Le dossier contient anamnèse, examen physique, résultats et traitements. Il sert au soin, à la recherche, à l’audit et a une <strong>valeur médico-légale</strong>. Le <strong>dossier médical orienté</strong> standardise son contenu.</p></div><div class="tw"><table><tr><th>Donnée</th><th>Pourquoi elle compte</th></tr><tr><td>Nom, prénom, post-nom</td><td>éviter les confusions ; obligation médico-légale</td></tr><tr><td>Sexe</td><td>maladies liées au sexe, valeurs biologiques, médicaments</td></tr><tr><td>Âge</td><td>fréquence des maladies, fonctions qui déclinent, doses</td></tr><tr><td>Adresse</td><td>suivi, maladies à déclaration obligatoire</td></tr><tr><td>Profession</td><td>maladies professionnelles (pneumoconiose du cimentier)</td></tr><tr><td>État civil</td><td>traitement du conjoint (IST), soutien</td></tr><tr><td>Religion</td><td>refus possibles (transfusion, vaccination) : ne pas juger</td></tr></table></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Cinq temps : identité → symptôme dominant → antécédents → histoire de la maladie → complément d’anamnèse.</p></div>`},
+{title: "Motif et antécédents", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une femme consulte pour fatigue. Son frère est drépanocytaire, son mari tousse depuis deux mois.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p><strong>Symptôme dominant</strong> : ce qui amène à consulter. Le faire préciser (pour une douleur : siège, type, irradiation, horaire) et noter le médecin habituel.</p></div><div class="tw"><table><tr><th>Antécédents</th><th>Qui ou quoi</th></tr><tr><td>Héréditaires</td><td>parents : drépanocytose, diabète, HTA</td></tr><tr><td>Collatéraux</td><td>frères et sœurs</td></tr><tr><td>Familiaux</td><td>conjoint et enfants : contagion (tuberculose)</td></tr><tr><td>Personnels médicaux</td><td>infections (paludisme, tuberculose, VIH, parasitoses), HTA, diabète, obésité, cancer, allergies, vaccins, alcool, tabac, drogues, produits traditionnels</td></tr><tr><td>Chirurgicaux</td><td>accidents, fractures, opérations</td></tr><tr><td>Gynéco-obstétriques</td><td>gestité, parité, avortements, cycle, ménarche, ménopause</td></tr></table></div>`},
+{title: "Raconter la maladie, puis compléter", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>« J’ai mal au ventre. » Depuis quand ? Où ? Comment ? Ces questions transforment une plainte en hypothèse.</p></div><div class="tw"><table><tr><th>Point</th><th>Question</th></tr><tr><td>1. Date</td><td>depuis quand ? (repères : fêtes, élections)</td></tr><tr><td>2. Nature</td><td>torsion, brûlure, déchirure ?</td></tr><tr><td>3. Localisation</td><td>montrez avec un doigt ; irradiation ?</td></tr><tr><td>4. Début</td><td>brutal ou progressif ?</td></tr><tr><td>5. Horaire et évolution</td><td>permanent, intermittent, aggravation, accalmie sous quel traitement ?</td></tr><tr><td>6. Déclenchants</td><td>effort, repas, émotion, médicament ?</td></tr><tr><td>7. Calmants</td><td>repos, médicament ?</td></tr><tr><td>8. Associés</td><td>quoi d’autre, et dans quel ordre ?</td></tr></table></div><h3>Le complément d’anamnèse, appareil par appareil</h3><div class="tw"><table><tr><th>Appareil</th><th>À demander</th></tr><tr><td>Général</td><td>amaigrissement, fatigue, fièvre</td></tr><tr><td>Respiratoire</td><td>dyspnée, toux, crachats, douleur</td></tr><tr><td>Cardiovasculaire</td><td>dyspnée d’effort, palpitations, vertiges, douleur précordiale</td></tr><tr><td>Digestif</td><td>diarrhée, constipation, douleurs, vomissements, appétit</td></tr><tr><td>Uro-génital</td><td>diurèse, douleurs, dysurie, hématurie, pyurie, règles, libido</td></tr><tr><td>Nerveux</td><td>céphalées, paresthésies, marche, parole, mémoire</td></tr><tr><td>Locomoteur</td><td>ostéalgies, arthralgies, arthrites, myalgies</td></tr></table></div>`},
+{title: "La pression artérielle", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un homme de 50 ans, sans aucune plainte : 165/102 mmHg lors d’un contrôle.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Elle dépend du <strong>débit cardiaque</strong> et des <strong>résistances périphériques</strong> (artérioles). Sphygmomanomètre à mercure ou anéroïde, plus stéthoscope.</p></div><div class="flow"><div class="step">Repos 5 minutes, bras soutenu à hauteur du cœur</div><div class="arw">↓</div><div class="step">Brassard 2 cm au-dessus du pli du coude, sur l’artère humérale</div><div class="arw">↓</div><div class="step">Gonfler environ 30 mmHg au-delà de la disparition du pouls radial</div><div class="arw">↓</div><div class="step">Dégonfler lentement (2 à 3 mmHg par seconde)</div><div class="arw">↓</div><div class="step"><b>1er bruit de Korotkoff = systolique</b></div><div class="arw">↓</div><div class="step"><b>Disparition (5e phase) = diastolique</b></div><div class="arw">↓</div><div class="step">Trois mesures à 1 ou 2 minutes, faire la moyenne</div></div><div class="tw"><table><tr><th>Catégorie (ESH/ESC 2007)</th><th>Systolique</th><th>Diastolique</th></tr><tr><td>Optimale</td><td>< 120</td><td>< 80</td></tr><tr><td>Normale</td><td>120-129</td><td>80-84</td></tr><tr><td>Normale haute</td><td>130-139</td><td>85-89</td></tr><tr><td>HTA grade 1</td><td>140-159</td><td>90-99</td></tr><tr><td>HTA grade 2</td><td>160-179</td><td>100-109</td></tr><tr><td>HTA grade 3</td><td>≥ 180</td><td>≥ 110</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Le tableau du syllabus confond « normale » et « normale haute ». Gonfler à 160 mmHg fixes peut sous-estimer une forte HTA. La formule « 100 + âge » (et diastolique = systolique/2 + 10) est un repère ancien, à ne pas utiliser pour juger une tension.</p></div><div class="bloc exemple"><div class="bloc-label">Retour au cas</div><p>Dans ce cas, 165/102 correspond au grade 2, à confirmer par des mesures répétées.</p></div>`},
+{title: "Pouls, poids, taille, IMC", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une femme de 1,60 m pèse 80 kg. Son IMC vaut 80 / (1,60 × 1,60) = 31,25.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p><strong>Pouls radial</strong> : gouttière radiale, au-dessus du poignet ; compter <strong>une minute entière</strong> pour juger la régularité.</p><p>Poids : balance calibrée, patient peu vêtu et déchaussé. Taille : toise.</p></div><div class="tw"><table><tr><th>IMC (kg/m²), cours</th><th>Catégorie</th></tr><tr><td>< 19</td><td>maigreur</td></tr><tr><td>19 à 25</td><td>normal</td></tr><tr><td>25 à 30</td><td>surpoids</td></tr><tr><td>≥ 30</td><td>obésité</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>L’OMS place le seuil de maigreur à <strong>18,5</strong>.</p></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Poids qui varie vite : penser à l’eau (œdèmes, déshydratation). Variation lente : muscle et graisse.</p></div>`},
+{title: "La température et la fièvre", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Frissons, puis chaleur, puis sueurs chez un patient de Kinshasa : penser à l’accès palustre.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Normale autour de 37 °C le matin, 37,5 °C le soir. Le thermostat est <strong>hypothalamique</strong> (plancher du 3e ventricule). Les pyrogènes le règlent plus haut.</p></div><div class="tw"><table><tr><th>Froid ou montée de la fièvre</th><th>Chaleur ou défervescence</th></tr><tr><td>frissons, activité musculaire</td><td>sueurs</td></tr><tr><td>vasoconstriction cutanée</td><td>vasodilatation cutanée</td></tr><tr><td>métabolisme augmenté</td><td>polypnée</td></tr></table></div><div class="flow"><div class="step">Frissons (le corps monte vers la nouvelle consigne)</div><div class="arw">↓</div><div class="step">Chaleur</div><div class="arw">↓</div><div class="step">Sueurs (le corps redescend)</div></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>La température <strong>axillaire est plus basse</strong> que la rectale d’environ 0,5 °C : on ajoute 0,5 à la valeur axillaire pour l’estimer. Ce n’est pas l’aisselle qui surestime.</p></div>`},
+{title: "Lire une courbe thermique", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>La feuille de température, matin et soir, raconte parfois le diagnostic.</p></div><figure><svg viewBox="0 0 320 250" width="100%" role="img" aria-label="Courbes thermiques"><rect width="320" height="250" rx="12" fill="#f8fafc"/><g stroke="#cbd5e1" stroke-dasharray="4 4"><path d="M10 70h300M10 150h300M10 230h300"/></g><g fill="none" stroke="#1d4ed8" stroke-width="3"><path d="M10 72L50 32L90 27L130 34L170 28L210 33L250 27L310 31"/><path d="M10 150L40 95L65 150H105L135 95L160 150H200L230 95L255 150H310"/><path d="M10 230C40 165 75 165 105 230H160C190 165 230 165 260 230H310"/></g><g font-size="12" fill="#1f2937"><text x="12" y="20">En plateau (typhoïde)</text><text x="12" y="90">Intermittente (paludisme)</text><text x="12" y="168">Ondulante (brucellose)</text></g></svg><figcaption>Schémas simplifiés ; la ligne en pointillés marque la température normale.</figcaption></figure><div class="tw"><table><tr><th>Type</th><th>Aspect</th><th>Évoque</th></tr><tr><td>En plateau (continue)</td><td>≈ 40 °C, variations d’environ 0,5 °C</td><td>fièvre typhoïde</td></tr><tr><td>Rémittente</td><td>grandes variations matin-soir</td><td>suppurations profondes</td></tr><tr><td>Intermittente</td><td>accès séparés par des jours sans fièvre</td><td>paludisme : tierce (J1, J3, J5), quarte (J1, J4, J7)</td></tr><tr><td>Ondulante</td><td>montées et descentes progressives, avec pauses</td><td>brucellose, maladie de Hodgkin</td></tr><tr><td>Fébricule</td><td>autour de 38 °C</td><td>tuberculose, hyperthyroïdie</td></tr><tr><td>Hectique (désarticulée)</td><td>très grandes oscillations, souvent au long cours</td><td>foyer profond</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Mode de début : aigu (pneumonie, en quelques heures), progressif de 0,5 °C par jour (typhoïde), insidieux. Chercher la porte d’entrée : angine, toux, brûlures urinaires.</p></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Définition usuelle de la fièvre rémittente : variations de plus de 1 °C <strong>sans retour à la normale</strong>. Le syllabus dit « température matinale subnormale ».</p></div><h3>Après les mensurations</h3><p>État général : faciès, attitude, constitution, état nutritionnel.</p>`},
+{title: "La peau : technique d’examen", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une tache rouge : on appuie avec un verre de montre. Elle disparaît, ou elle persiste. La conclusion change tout.</p></div><div class="tw"><table><tr><th>Couche</th><th>Rôle</th></tr><tr><td>Épiderme</td><td>couche cornée et mélanine : barrière, protection des UV</td></tr><tr><td>Derme</td><td>résistance, terminaisons nerveuses, réserve d’eau et d’électrolytes</td></tr><tr><td>Hypoderme</td><td>graisses, isolation</td></tr></table></div><div class="flow"><div class="step">Interroger : début, contexte, médicaments, évolution, prurit, douleur</div><div class="arw">↓</div><div class="step">Inspecter : siège, couleur, taille, contours, relief, nombre, groupement</div><div class="arw">↓</div><div class="step">Palper : température, souplesse, pli cutané, œdème (signe du godet), mobilité</div><div class="arw">↓</div><div class="step"><b>Vitropression</b></div></div><div class="tw"><table><tr><th>Sous la pression</th><th>Lésion</th></tr><tr><td>s’efface</td><td>érythème (vaisseaux dilatés)</td></tr><tr><td>persiste</td><td>purpura (sang hors des vaisseaux)</td></tr></table></div><p>Les phanères (poils, ongles, glandes) dérivent de l’épiderme.</p>`},
+{title: "Couleurs de la peau", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Des yeux jaunes, des lèvres bleues, des paumes pâles : trois diagnostics différents.</p></div><div class="tw"><table><tr><th>Anomalie</th><th>Mécanisme ou cause</th></tr><tr><td>Pâleur</td><td>vasoconstriction (syncope) ou anémie</td></tr><tr><td>Érythème</td><td>vasodilatation</td></tr><tr><td>Érythrose</td><td>excès de globules rouges (polyglobulie)</td></tr><tr><td>Cyanose</td><td>excès d’hémoglobine réduite</td></tr><tr><td>Hyperchromie</td><td>excès de mélanine : diffuse, ou chloasma de grossesse</td></tr><tr><td>Hypochromie</td><td>défaut de mélanine : albinisme</td></tr><tr><td>Leuco-mélanodermie</td><td>mélange des deux : vitiligo</td></tr><tr><td>Jaune</td><td>ictère (bilirubine)</td></tr><tr><td>Grise</td><td>fer, argent, bismuth, or</td></tr><tr><td>Terreuse</td><td>urée (insuffisance rénale)</td></tr></table></div>`},
+{title: "Lésions et éruptions", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un enfant fébrile avec de petits points blancs sur la muqueuse des joues : la rougeole va « sortir ».</p></div><div class="tw"><table><tr><th>Lésion élémentaire</th><th>Description</th></tr><tr><td>Macule</td><td>tache sans relief, < 1 cm</td></tr><tr><td>Papule</td><td>élevure solide, < 1 cm</td></tr><tr><td>Vésicule</td><td>élevure à contenu liquide, petite</td></tr><tr><td>Phlyctène (bulle)</td><td>élevure liquide plus grande</td></tr><tr><td>Érosion</td><td>perte de l’épiderme, guérit sans cicatrice</td></tr><tr><td>Ulcération</td><td>perte profonde, laisse une cicatrice</td></tr></table></div><div class="tw"><table><tr><th>Maladie</th><th>Éruption</th></tr><tr><td>Scarlatine</td><td>rouge en nappes sans peau saine, sensation de cuisson</td></tr><tr><td>Rougeole</td><td>macules irrégulières (morbilliforme) + signe de Koplik</td></tr><tr><td>Rubéole</td><td>érythémato-maculeuse</td></tr><tr><td>Varicelle</td><td>vésicules diffuses</td></tr><tr><td>Zona</td><td>vésicules dans un territoire radiculaire, douloureuses</td></tr><tr><td>Variole (éradiquée en 1980)</td><td>pustules</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p><strong>Exanthème</strong> = éruption de la peau. <strong>Énanthème</strong> = éruption des muqueuses.</p></div>`},
+{title: "Crâne, cheveux et face", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un sujet âgé avec céphalées et une artère temporale saillante et douloureuse : urgence à cause de la vue.</p></div><div class="tw"><table><tr><th>Constat au crâne</th><th>Penser à</th></tr><tr><td>Tuméfactions</td><td>myélome multiple, maladie de Paget</td></tr><tr><td>Dépression</td><td>fracture</td></tr><tr><td>Artère temporale grosse et douloureuse</td><td>maladie de Horton</td></tr><tr><td>Points sinusiens sensibles</td><td>sinusite</td></tr></table></div><div class="tw"><table><tr><th>Cheveux</th><th>Penser à</th></tr><tr><td>Roux, fins, cassants, décrépus</td><td>malnutrition protéino-énergétique</td></tr><tr><td>Alopécie</td><td>lupus, cancer, immunosuppresseurs, traction des tresses</td></tr><tr><td>Cheveux cassés à ras</td><td>teigne</td></tr></table></div><div class="tw"><table><tr><th>Faciès</th><th>Maladie</th></tr><tr><td>figé</td><td>Parkinson</td></tr><tr><td>regard tragique, exophtalmie</td><td>hyperthyroïdie</td></tr><tr><td>face bouffie, lunaire</td><td>hypothyroïdie (myxœdème)</td></tr><tr><td>rire sardonique</td><td>tétanos</td></tr><tr><td>visage bouffi</td><td>syndrome néphrotique</td></tr></table></div>`},
+{title: "Les yeux", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une pupille dilatée qui ne réagit plus à la lumière chez un patient comateux : alerte neurologique grave.</p></div><div class="tw"><table><tr><th>Paupières</th><th>Définition</th></tr><tr><td>Ptosis</td><td>chute de la paupière</td></tr><tr><td>Blépharite</td><td>inflammation du bord libre</td></tr><tr><td>Madarosis</td><td>perte des cils</td></tr><tr><td>Trichiasis</td><td>cils déviés vers l’œil</td></tr><tr><td>Ectropion / entropion</td><td>bord renversé en dehors / en dedans</td></tr><tr><td>Lagophtalmie</td><td>occlusion impossible</td></tr><tr><td>Orgelet</td><td>furoncle de la paupière</td></tr></table></div><div class="tw"><table><tr><th>Conjonctive</th><th>Anomalie</th></tr><tr><td>palpébrale pâle</td><td>anémie, choc</td></tr><tr><td>bulbaire jaune</td><td>ictère</td></tr><tr><td>rouge</td><td>inflammation, traumatisme</td></tr></table></div><div class="tw"><table><tr><th>Pupilles</th><th>Sens</th></tr><tr><td>isocorie / anisocorie</td><td>diamètres égaux / inégaux (neurosyphilis, méningite, nerf III, sympathique cervical)</td></tr><tr><td>myosis / mydriase</td><td>rétrécie / dilatée ; mydriase aréactive : souffrance du tronc cérébral</td></tr><tr><td>signe d’Argyll Robertson</td><td>pas de réflexe à la lumière, accommodation conservée : neurosyphilis</td></tr></table></div><p>Globes : <strong>exophtalmie</strong> (un côté : tumeur ; deux : Basedow) ; <strong>énophtalmie</strong> (déshydratation, cachexie). Arc sénile (gérontoxon) : cercle blanchâtre autour de la cornée.</p><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>La <strong>cataracte</strong> est une opacité du <strong>cristallin</strong>, vue dans la pupille, pas un anneau sur l’iris.</p></div><p>Le <strong>ptérygion</strong> envahit la cornée ; la <strong>pinguécula</strong> est un petit épaississement jaunâtre qui ne l’envahit pas.</p>`},
+{title: "La bouche : lèvres, joues, dents, gencives", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un liseré sombre le long des gencives chez un ouvrier : pensez au plomb.</p></div><div class="tw"><table><tr><th>Signe</th><th>Orientation</th></tr><tr><td>Lèvre déviée</td><td>paralysie faciale (déviation vers le côté sain)</td></tr><tr><td>Vésicules des lèvres</td><td>herpès</td></tr><tr><td>Perlèche</td><td>carence vitaminique, anémie ferriprive</td></tr><tr><td>Koplik</td><td>rougeole</td></tr><tr><td>Enduit blanc</td><td>muguet (candidose)</td></tr><tr><td>Dents de Hutchinson</td><td>syphilis congénitale</td></tr><tr><td>Liseré de Burton</td><td>saturnisme</td></tr><tr><td>Taches sombres</td><td>maladie d’Addison</td></tr><tr><td>Gingivorragie</td><td>hygiène, leucémie, insuffisance rénale, anticoagulants</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>La maladie d’Addison est l’insuffisance surrénale <strong>chronique</strong> (lente), et non aiguë : c’est elle qui pigmente.</p></div>`},
+{title: "Langue, haleine, gorge, nez, oreilles, parotides", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Haleine de pomme chez un patient confus et déshydraté : contrôlez la glycémie et les cétones.</p></div><div class="tw"><table><tr><th>Haleine</th><th>Évoque</th></tr><tr><td>fétide</td><td>dents, sinusite, suppuration bronchique</td></tr><tr><td>urineuse</td><td>insuffisance rénale avancée</td></tr><tr><td>pomme reinette</td><td>acidocétose diabétique</td></tr><tr><td>foetor hepaticus</td><td>insuffisance hépatique</td></tr></table></div><div class="tw"><table><tr><th>Langue</th><th>Évoque</th></tr><tr><td>petite et sèche</td><td>déshydratation</td></tr><tr><td>macroglossie</td><td>hyperhydratation, inflammation</td></tr><tr><td>lisse, dépapillée (Hunter)</td><td>carence en vitamine B12</td></tr></table></div><div class="tw"><table><tr><th>Gorge</th><th>Évoque</th></tr><tr><td>rouge</td><td>angine, pharyngite</td></tr><tr><td>fausses membranes adhérentes</td><td>diphtérie</td></tr><tr><td>enduit pultacé, qui se détache</td><td>angine bactérienne</td></tr><tr><td>ulcération</td><td>angine de Vincent</td></tr></table></div><p><strong>Nez</strong> (rhinoscope) : rhinorrhée, épistaxis, pus. <strong>Oreilles</strong> (otoscope) : otorrhée, otorragie, douleur du tragus. <strong>Parotides</strong> : grosses et douloureuses (virus) ou indolores (insuffisance rénale avancée).</p>`},
+{title: "Le cou et la thyroïde", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une femme maigrit, tremble, transpire, et son cou a grossi. La tuméfaction monte à la déglutition : c’est la thyroïde.</p></div><div class="flow"><div class="step">Patient assis : inspecter</div><div class="arw">↓</div><div class="step">Palper de face puis par derrière, au repos et à la déglutition</div><div class="arw">↓</div><div class="step">Ausculter : souffle ?</div></div><div class="tw"><table><tr><th>Constat</th><th>Penser à</th></tr><tr><td>goitre ferme et mobile</td><td>goitre simple</td></tr><tr><td>masse dure, fixée, avec dyspnée, dysphagie, dysphonie</td><td>cancer</td></tr><tr><td>goitre vasculaire avec thrill et souffle, exophtalmie, tachycardie, tremblements, sueurs</td><td>maladie de Basedow</td></tr><tr><td>myxœdème, queue des sourcils perdue, bradycardie, ralentissement</td><td>hypothyroïdie</td></tr></table></div><p>Ganglions latéro-cervicaux : normalement impalpables ; sinon décrire l’adénopathie. Carotides : palper (un côté à la fois), ausculter ; artère dure = athérosclérose.</p>`},
+{title: "Thorax : repères", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Pour poser le stéthoscope au bon endroit, il faut d’abord savoir compter les côtes.</p></div><div class="bloc theorie"><div class="bloc-label">Le repère clé</div><p><strong>Angle de Louis</strong> (manubrium-corps du sternum) : niveau de la 2e côte. L’espace juste en dessous est le <strong>2e espace intercostal</strong>. Il marque aussi la bifurcation de la trachée.</p></div><div class="flow"><div class="step">Angle de Louis = 2e côte</div><div class="arw">↓</div><div class="step">Espace au-dessous = 2e espace</div><div class="arw">↓</div><div class="step">Descendre : 3e, 4e, 5e</div></div><div class="tw"><table><tr><th>Face</th><th>Lignes</th></tr><tr><td>Avant</td><td>médio-sternale, médio-claviculaire</td></tr><tr><td>Côté</td><td>axillaires antérieure, moyenne, postérieure</td></tr><tr><td>Arrière</td><td>scapulaire, épineuse</td></tr></table></div><p>Régions : creux sus et sous-claviculaires ; fosses sus et sous-épineuses. Le paquet vasculo-nerveux longe le bord <strong>inférieur</strong> de la côte : on ponctionne au bord <strong>supérieur</strong> de la côte du dessous.</p>`},
+{title: "L’examen des seins", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une femme sent une « boule » dans un sein. Bénin ou suspect ?</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Sein : du sternum à la ligne axillaire antérieure, de la 3e à la 7e côte ; 12 à 20 lobes avec canaux galactophores ; drainage axillaire et sus-claviculaire.</p></div><div class="flow"><div class="step">Assise, torse nu : inspecter bras le long du corps</div><div class="arw">↓</div><div class="step">Bras levés</div><div class="arw">↓</div><div class="step">Mains pressées l’une contre l’autre (contracte le pectoral)</div><div class="arw">↓</div><div class="step">Palper les deux seins et les aires ganglionnaires</div></div><div class="tw"><table><tr><th>Évoque la malignité</th></tr><tr><td>rétraction de la peau ou du mamelon</td></tr><tr><td>peau d’orange (lymphœdème)</td></tr><tr><td>fixité au plan profond</td></tr><tr><td>adénopathie satellite</td></tr></table></div><p>Variations normales : cycle, grossesse, ménopause. <strong>Gynécomastie</strong> : développement du sein chez l’homme (œstrogènes, cirrhose, tumeur).</p>`},
+{title: "Appareil respiratoire : la dyspnée", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un asthmatique siffle en soufflant ; un enfant avec un corps étranger au larynx fait un bruit en inspirant.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Signes fonctionnels : dyspnée, toux, douleur, expectoration, hémoptysie, vomique, troubles de la voix. La <strong>dyspnée</strong> est une gêne : la respiration devient consciente et pénible.</p><p>Commande : afférences (vague, sino-carotidiennes) → centre bulbaire (PaCO₂, pH ; O₂ indirectement) → nerf phrénique.</p></div><div class="tw"><table><tr><th>Critère</th><th>Variantes</th></tr><tr><td>début</td><td>aigu / progressif</td></tr><tr><td>circonstance</td><td>repos / effort (chiffrer : étages, mètres)</td></tr><tr><td>évolution</td><td>permanente (orthopnée) / paroxystique</td></tr><tr><td>fréquence</td><td>polypnée / bradypnée</td></tr></table></div><div class="tw"><table><tr><th>Bradypnée</th><th>Obstacle</th><th>Signes</th></tr><tr><td>inspiratoire</td><td>larynx (laryngite, diphtérie, corps étranger)</td><td>cornage, tirage</td></tr><tr><td>expiratoire</td><td>bronches (asthme)</td><td>sifflements</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Fréquence normale usuellement retenue chez l’adulte au repos : <strong>12 à 20/min</strong> (le syllabus donne 14 à 22).</p></div>`},
+{title: "Les fausses dyspnées", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un diabétique respire profondément sans se plaindre d’étouffer : son corps élimine du CO₂ contre l’acidose.</p></div><div class="tw"><table><tr><th>Rythme</th><th>Dessin</th><th>Cause</th></tr><tr><td>Kussmaul : ample, profond, pause à chaque temps</td><td>inspiration – pause – expiration – pause</td><td>acidose métabolique</td></tr><tr><td>Cheyne-Stokes : amplitude croît, décroît, apnée</td><td>petit, grand, petit, arrêt</td><td>atteinte neurologique centrale</td></tr><tr><td>Pickwick (obèse, surtout la nuit)</td><td>inspiration lente, petits mouvements, apnée</td><td>hypoventilation, somnolence diurne</td></tr></table></div>`},
+{title: "La douleur thoracique", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Douleur en coup de poignard à la base droite, qui bloque l’inspiration, avec fièvre et crachats rouillés.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Le poumon n’a presque pas de fibres sensitives : il fait mal quand la <strong>plèvre</strong> est touchée.</p></div><div class="tw"><table><tr><th></th><th>Pleuro-pulmonaire</th><th>Pariétale</th></tr><tr><td>Siège</td><td>profond, d’un côté</td><td>superficiel</td></tr><tr><td>Augmente avec</td><td>toux, inspiration profonde, position</td><td>pression locale, mouvement</td></tr><tr><td>Causes</td><td>pleurésie, pneumothorax, pneumonie</td><td>traumatisme, névralgie, zona</td></tr></table></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Cas d’introduction : pneumonie lobaire franche aiguë.</p></div><div class="bloc exemple"><div class="bloc-label">Sécurité</div><p>Devant toute douleur thoracique, éliminer d’abord une cause cardiaque ou une embolie pulmonaire.</p></div>`},
+{title: "La toux", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un enfant tousse par longues quintes, reprend son souffle avec un « chant du coq », puis vomit. Quelle maladie vient à l’esprit ?</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>La toux est une <strong>expiration forcée à travers une glotte rétrécie</strong>. C’est un réflexe de nettoyage.</p></div><div class="flow"><div class="step">Stimulus : larynx, carène, éperons bronchiques (ou à distance : nez, pharynx, plèvre, estomac)</div><div class="arw">↓</div><div class="step">Nerf vague</div><div class="arw">↓</div><div class="step">Centre au plancher du 4e ventricule</div><div class="arw">↓</div><div class="step">Inspiration profonde → glotte fermée → contraction abdominale → expulsion</div></div><div class="tw"><table><tr><th>Toux</th><th>Ce qu’elle suggère</th></tr><tr><td>Sèche (brève ou quinteuse)</td><td>irritation ; on peut la calmer</td></tr><tr><td>Grasse, productive</td><td>elle évacue des sécrétions : la respecter</td></tr><tr><td>Bitonale (deux tons)</td><td>paralysie d’une corde vocale, compression du nerf récurrent</td></tr><tr><td>Rauque</td><td>larynx enflammé</td></tr><tr><td>Quinteuse + émétisante</td><td>coqueluche</td></tr><tr><td>Moniliforme</td><td>1 à 2 secousses isolées de temps en temps</td></tr></table></div>`},
+{title: "Les crachats", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>On demande à un patient de cracher dans un verre gradué transparent. Ce verre raconte sa maladie.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Noter : abondance, couleur, odeur, consistance, aération (mousse), horaire.</p></div><div class="tw"><table><tr><th>Aspect</th><th>Description</th><th>Penser à</th></tr><tr><td>Muqueux</td><td>clair, visqueux, comme du blanc d’œuf</td><td>asthme</td></tr><tr><td>Purulent</td><td>pus ; odeur putride si anaérobies</td><td>abcès du poumon</td></tr><tr><td>Muco-purulent abondant (bronchorrhée)</td><td>se dépose en couches : mousse, muqueux, muco-purulent, pus au fond</td><td>dilatation des bronches</td></tr><tr><td>Séreux</td><td>fluide, mousseux, rosé, riche en albumine</td><td>œdème aigu du poumon</td></tr><tr><td>Hémoptoïque</td><td>strié de sang</td><td>petite hémoptysie</td></tr></table></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Rouillé = pneumonie. Rosé mousseux = OAP.</p></div>`},
+{title: "Hémoptysie, vomique, voix", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un patient « crache du sang ». Vient-il des poumons, de la gorge, du nez ou de l’estomac ?</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p><strong>Hémoptysie</strong> : sang venant des voies aériennes <strong>sous la glotte</strong>, rejeté dans un effort de toux. Causes : tuberculose, cancer bronchique, embolie pulmonaire, dilatation des bronches, rétrécissement mitral.</p></div><div class="tw"><table><tr><th></th><th>Hémoptysie</th><th>Hématémèse</th></tr><tr><td>Effort</td><td>toux</td><td>vomissement</td></tr><tr><td>Sang</td><td>mousseux, aéré</td><td>non mousseux, avec aliments</td></tr><tr><td>Selles</td><td>habituellement normales</td><td>méléna possible</td></tr></table></div><p>Autres pièges : saignement de la bouche (sans toux) ; épistaxis postérieure qui fait tousser. Abondance : moyenne (100 à 300 cm³) la plus fréquente.</p><h3>La vomique</h3><p>Rejet <strong>brutal et abondant</strong> de pus ou de liquide qui a fait irruption dans les bronches : abcès du poumon, pleurésie purulente, abcès sous-phrénique ; liquide « eau de roche » : kyste hydatique rompu.</p><h3>La voix</h3><div class="tw"><table><tr><th>Voix</th><th>Penser à</th></tr><tr><td>Rauque ou éteinte</td><td>laryngite, diphtérie (croup)</td></tr><tr><td>Nasonnée</td><td>encombrement du cavum, paralysie du voile</td></tr><tr><td>Bitonale</td><td>paralysie d’une corde vocale</td></tr></table></div>`},
+{title: "Inspection du thorax", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Avant tout stéthoscope : un patient torse nu, assis. Des veines dilatées et un œdème du cou et des épaules sautent aux yeux.</p></div><div class="tw"><table><tr><th>Signe vu</th><th>Penser à</th></tr><tr><td>Cicatrice</td><td>chirurgie, traumatisme</td></tr><tr><td>Œdème « en pèlerine » + veines dilatées</td><td>compression de la veine cave supérieure</td></tr><tr><td>Angiomes stellaires</td><td>cirrhose</td></tr><tr><td>Tirage (creux à l’inspiration)</td><td>obstacle sur les voies aériennes</td></tr><tr><td>Gynécomastie d’un côté</td><td>cancer bronchique</td></tr></table></div><div class="tw"><table><tr><th>Forme du thorax</th><th>Description</th></tr><tr><td>Normal adulte</td><td>ovale : diamètre avant-arrière < diamètre transversal</td></tr><tr><td>En tonneau</td><td>diamètres égalisés, côtes horizontales : emphysème</td></tr><tr><td>En carène</td><td>sternum saillant</td></tr><tr><td>En entonnoir</td><td>sternum enfoncé</td></tr><tr><td>Scoliose / cyphose</td><td>déviation latérale / dos voûté</td></tr><tr><td>Un côté distendu</td><td>pleurésie ou pneumothorax abondant</td></tr><tr><td>Un côté rétracté</td><td>atélectasie, fibrose, pneumonectomie</td></tr></table></div>`},
+{title: "Mouvements et signes à distance", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Des doigts « en baguettes de tambour » chez un fumeur : l’examen des mains fait partie de l’examen du poumon.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Respiration plutôt <strong>abdominale</strong> chez l’homme et l’enfant, plutôt <strong>costale</strong> chez la femme. Les deux côtés se soulèvent ensemble. Avec la fièvre, la fréquence augmente (environ 4 cycles par degré selon le cours).</p></div><div class="cards"><div class="card"><b>Cyanose</b><span>Bleu des téguments. Apparaît quand l’hémoglobine réduite capillaire dépasse 5 g/dL.</span></div><div class="card"><b>Hippocratisme digital</b><span>Pulpe élargie et ongles bombés « en verre de montre » : hypoxie chronique, cancer bronchique.</span></div><div class="card"><b>Claude Bernard-Horner</b><span>Ptosis, myosis, énophtalmie : atteinte du sympathique cervical.</span></div></div><div class="tw"><table><tr><th>Cyanose</th><th>Mécanisme</th><th>Aspect</th></tr><tr><td>Centrale</td><td>sang artériel mal oxygéné (poumon, cardiopathie avec shunt)</td><td>extrémités chaudes</td></tr><tr><td>Périphérique</td><td>sang ralenti dans les capillaires (insuffisance cardiaque, Raynaud)</td><td>extrémités froides</td></tr></table></div>`},
+{title: "Palpation : les vibrations vocales", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Demandez au patient de dire « trente-trois » et posez vos mains sur son dos. D’un côté, vous ne sentez plus rien.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>La voix naît au larynx et traverse le poumon jusqu’à la paroi. Du <strong>solide</strong> (poumon condensé) la transmet mieux ; une couche de <strong>liquide ou d’air</strong> dans la plèvre l’arrête.</p></div><div class="tw"><table><tr><th>Vibrations vocales</th><th>Signification</th></tr><tr><td>Augmentées</td><td>condensation (pneumonie)</td></tr><tr><td>Diminuées ou abolies</td><td>épanchement liquidien ou gazeux</td></tr></table></div><p>La palpation cherche aussi un emphysème sous-cutané (crépitation d’air sous la peau) et les adénopathies axillaires et sus-claviculaires.</p>`},
+{title: "Percussion : écouter le son", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Tapez sur une bouteille pleine puis sur une bouteille vide : le thorax parle pareil.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Percussion <strong>médiate</strong> : le majeur d’une main posé dans l’espace intercostal, frappé par le majeur de l’autre, de haut en bas, en comparant les deux côtés.</p></div><div class="tw"><table><tr><th>Son</th><th>Sens</th><th>Exemple</th></tr><tr><td>Matité</td><td>son franchement étouffé</td><td>pleurésie (liquide)</td></tr><tr><td>Submatité</td><td>moins net</td><td>condensation</td></tr><tr><td>Sonorité normale</td><td>air dans les alvéoles</td><td>poumon sain</td></tr><tr><td>Tympanisme</td><td>son exagéré</td><td>pneumothorax (un côté), emphysème (les deux)</td></tr></table></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Matités normales : foie (à droite, à partir du 5e espace), rate (en bas à gauche), cœur. L’espace de Traube (poche à air de l’estomac) est tympanique.</p></div><div class="bloc exemple"><div class="bloc-label">Attention examen</div><p>Dans un épanchement de moyenne abondance, la limite supérieure de la matité est une courbe à sommet axillaire : la courbe de <strong>Damoiseau</strong>.</p></div>`},
+{title: "Auscultation : le murmure vésiculaire", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Le patient respire bouche ouverte. D’un côté on entend un souffle doux ; de l’autre, le silence.</p></div><div class="flow"><div class="step">Stéthoscope de haut en bas, devant, côtés, dos, en comparant</div><div class="arw">↓</div><div class="step">Respiration bouche ouverte, plus ample</div><div class="arw">↓</div><div class="step">Faire tousser</div><div class="arw">↓</div><div class="step">Faire parler</div></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Normal : le <strong>murmure vésiculaire</strong>, doux, surtout à l’inspiration, bref à l’expiration.</p></div><div class="tw"><table><tr><th>Anomalie</th><th>Causes</th></tr><tr><td>Diminué des deux côtés</td><td>emphysème</td></tr><tr><td>Aboli dans un territoire</td><td>atélectasie, pneumothorax, pleurésie</td></tr><tr><td>Expiration plus longue que l’inspiration</td><td>asthme</td></tr></table></div>`},
+{title: "Les souffles pulmonaires", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un bruit de « tube creux » à la base droite chez un patient fébrile.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Le bruit du larynx et de la trachée ne s’entend normalement pas dans la périphérie du poumon. Quand il y arrive, c’est un <strong>souffle</strong>.</p></div><div class="tw"><table><tr><th>Souffle</th><th>Caractères</th><th>Lésion</th></tr><tr><td>Tubaire</td><td>rude, intense, aigu, 2 temps (surtout inspiration)</td><td>condensation (pneumonie)</td></tr><tr><td>Pleurétique</td><td>doux, lointain, expiratoire, en « é »</td><td>liquide de petite ou moyenne abondance (à son bord supérieur)</td></tr><tr><td>Amphorique</td><td>métallique, comme dans une jarre</td><td>pneumothorax</td></tr><tr><td>Cavitaire</td><td>creux, grave, surtout inspiratoire</td><td>caverne tuberculeuse</td></tr></table></div>`},
+{title: "Râles, frottement et autres bruits", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>En fin d’inspiration, un bruit de cheveux qu’on froisse entre les doigts, qui ressort après la toux.</p></div><div class="tw"><table><tr><th>Bruit</th><th>Origine</th><th>Penser à</th></tr><tr><td>Ronchus (ronflants)</td><td>grosses bronches rétrécies ou encombrées</td><td>bronchite</td></tr><tr><td>Sibilants (sifflements)</td><td>petites bronches rétrécies</td><td>asthme</td></tr><tr><td>Crépitants (secs, inspiratoires)</td><td>exsudat dans les alvéoles</td><td>pneumonie</td></tr><tr><td>Sous-crépitants (bulleux, humides)</td><td>liquide dans alvéoles et bronchioles</td><td>OAP, bronchopneumonie, suppuration</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p><strong>Frottement pleural</strong> : bruit de cuir neuf ou de soie, aux deux temps, non modifié par la toux, <strong>disparaît en apnée</strong>. Il disparaît quand le liquide écarte les feuillets.</p></div><p><strong>Succussion hippocratique</strong> : clapotis quand on secoue le thorax : air + liquide dans la plèvre.</p><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Le syllabus dit que le <em>wheezing</em> est essentiellement inspiratoire. En pratique, le wheezing est surtout <strong>expiratoire</strong> ; le bruit inspiratoire d’un obstacle haut s’appelle le <strong>stridor</strong>.</p></div>`},
+{title: "Écouter la voix", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Le patient chuchote « trente-trois » et vous l’entendez parfaitement dans le stéthoscope : ce n’est pas normal.</p></div><div class="tw"><table><tr><th>Signe</th><th>Ce qu’on entend</th><th>Penser à</th></tr><tr><td>Bronchophonie</td><td>voix forte mais confuse</td><td>condensation</td></tr><tr><td>Pectoriloquie</td><td>voix bien articulée</td><td>caverne au sein d’une condensation</td></tr><tr><td>Pectoriloquie aphone</td><td>voix chuchotée bien articulée</td><td>épanchement liquidien</td></tr><tr><td>Égophonie</td><td>voix chevrotante, « de chèvre »</td><td>épanchement liquidien</td></tr></table></div>`},
+{title: "Les syndromes pleuraux", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Matité, silence, plus de vibrations : la plèvre contient du liquide. Sonorité exagérée, silence, plus de vibrations : elle contient de l’air.</p></div><div class="tw"><table><tr><th></th><th>Liquide (pleurésie)</th><th>Gaz (pneumothorax)</th><th>Mixte</th></tr><tr><td>Début</td><td>variable</td><td>brutal : point de côté, dyspnée, angoisse</td><td>variable</td></tr><tr><td>Ampliation</td><td>diminuée</td><td>diminuée ou nulle</td><td>diminuée</td></tr><tr><td>Vibrations</td><td>abolies</td><td>abolies</td><td>abolies</td></tr><tr><td>Percussion</td><td>matité</td><td>tympanisme</td><td>matité surmontée de tympanisme</td></tr><tr><td>Auscultation</td><td>murmure aboli, parfois souffle pleurétique</td><td>murmure aboli, parfois souffle amphorique</td><td>murmure aboli, succussion</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Petit épanchement : submatité, frottement, signes inconstants. Grand épanchement : matité de tout l’hémithorax, sans courbe ni souffle.</p></div><div class="bloc exemple"><div class="bloc-label">Sécurité</div><p>Pneumothorax mal toléré (détresse, chute de tension) : urgence vitale, décompression immédiate.</p></div>`},
+{title: "Condensation, cavité, emphysème", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Fièvre, matité, vibrations augmentées, crépitants puis souffle tubaire : le poumon est devenu comme du foie.</p></div><div class="tw"><table><tr><th>Syndrome</th><th>Vibrations</th><th>Percussion</th><th>Auscultation</th></tr><tr><td>Condensation non rétractile (pneumonie)</td><td>augmentées</td><td>matité ou submatité</td><td>crépitants puis souffle tubaire</td></tr><tr><td>Condensation rétractile (atélectasie)</td><td>variables</td><td>matité franche</td><td>murmure aboli ; rétraction du côté si étendue</td></tr><tr><td>Cavitaire (caverne, abcès)</td><td>comme condensation</td><td>comme condensation</td><td>souffle cavitaire</td></tr><tr><td>Emphysème (distension)</td><td>diminuées</td><td>hypersonorité</td><td>murmure diminué, cœur lointain</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Dans l’atélectasie par bouchon bronchique, les vibrations vocales sont classiquement <strong>abolies ou diminuées</strong> ; le syllabus les dit augmentées ou normales, ce qui ne se voit que si la bronche reste perméable.</p></div>`},
+{title: "Les syndromes bronchiques", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Trois patients toussent : une crise soudaine qui siffle, une toux grasse chaque saison sèche, des verres entiers de crachats le matin.</p></div><div class="cards"><div class="card"><b>Crise d’asthme</b><span>Bronchoconstriction transitoire : bradypnée expiratoire, sibilants, thorax distendu ; phase sèche puis catarrhale.</span></div><div class="card"><b>Bronchite chronique</b><span>Toux productive au moins 3 mois par an, 2 années de suite, après avoir écarté tuberculose et DDB.</span></div><div class="card"><b>Dilatation des bronches</b><span>Examen pauvre ; bronchorrhée ; diagnostic par les signes fonctionnels et l’imagerie.</span></div></div>`},
+{title: "Le cycle cardiaque et les bruits", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>« Toum-ta » : deux bruits que tout le monde connaît. D’où viennent-ils ?</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Le sang va de la haute pression vers la basse. Les valves se ferment quand la pression s’inverse : ce sont ces fermetures qu’on entend.</p></div><div class="flow"><div class="step">Le ventricule se contracte : les valves auriculo-ventriculaires se ferment = <b>B1</b></div><div class="arw">↓</div><div class="step">Éjection vers l’aorte et l’artère pulmonaire (systole)</div><div class="arw">↓</div><div class="step">Les valves sigmoïdes se ferment = <b>B2</b> (aortique puis pulmonaire)</div><div class="arw">↓</div><div class="step">Relaxation puis remplissage rapide : <b>B3</b></div><div class="arw">↓</div><div class="step">Contraction de l’oreillette : <b>B4</b></div></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Systole : entre B1 et B2. Diastole : entre B2 et B1. B1 est synchrone du pouls. Chez l’adulte, B3 et B4 s’entendent surtout en pathologie (un B3 peut être normal chez l’enfant et le jeune).</p></div>`},
+{title: "Signes fonctionnels du cœur et classe NYHA", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Deux patients s’essoufflent. L’un après cinq étages, l’autre en mettant ses chaussures.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Signes à rechercher : dyspnée, douleur précordiale, palpitations, syncope et lipothymie, toux, hémoptysie.</p></div><div class="tw"><table><tr><th>Classe NYHA</th><th>Gêne</th></tr><tr><td>I</td><td>aucune à l’activité habituelle</td></tr><tr><td>II</td><td>aux efforts habituels</td></tr><tr><td>III</td><td>aux efforts légers</td></tr><tr><td>IV</td><td>au repos</td></tr></table></div><div class="tw"><table><tr><th>Dyspnée cardiaque</th><th>Caractères</th></tr><tr><td>D’effort</td><td>dure plus de 5 min après l’arrêt, s’aggrave avec le temps ; non spécifique (anémie, poumon)</td></tr><tr><td>Paroxystique</td><td>crise brutale, surtout la nuit</td></tr><tr><td>De repos (orthopnée)</td><td>aggravée couché, soulagée assis ; compter les oreillers</td></tr></table></div>`},
+{title: "OAP et asthme cardiaque", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>À 2 h du matin, un hypertendu s’assoit au bord du lit, étouffe et crache une mousse rose.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Quand la <strong>pression hydrostatique capillaire</strong> pulmonaire dépasse la <strong>pression oncotique</strong>, le sérum passe dans les alvéoles. Cœur gauche défaillant ou rétrécissement mitral serré.</p></div><div class="tw"><table><tr><th></th><th>OAP</th><th>Asthme cardiaque</th></tr><tr><td>Respiration</td><td>polypnée, orthopnée</td><td>bradypnée expiratoire</td></tr><tr><td>Crachats</td><td>mousseux, rosés, abondants</td><td>rares, muqueux, en fin de crise</td></tr><tr><td>Auscultation</td><td>sous-crépitants des bases qui montent (« marée montante »)</td><td>sibilants diffus</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Différencier et agir</div><p>Asthme bronchique ou asthme cardiaque ? Entre les crises, le cœur de l’asthmatique est normal.</p><p>L’OAP est une <strong>urgence</strong> : position assise, oxygène, appel immédiat.</p></div>`},
+{title: "La douleur précordiale", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un homme de 55 ans monte un escalier : étau derrière le sternum, irradiation au bras gauche. Il s’arrête, tout passe.</p></div><div class="tw"><table><tr><th></th><th>Précordialgie fonctionnelle</th><th>Angor</th><th>Infarctus</th><th>Péricardite</th></tr><tr><td>Survenue</td><td>spontanée, émotion</td><td>effort</td><td>repos ou effort</td><td>spontanée</td></tr><tr><td>Siège</td><td>un point sous le mamelon</td><td>rétrosternal ; bras gauche, mâchoires</td><td>diffuse, large ; mâchoires, bras, épigastre</td><td>rétrosternale</td></tr><tr><td>Type</td><td>piqûre, poids</td><td>constriction</td><td>atroce, angoissante</td><td>vive, augmentée par la respiration</td></tr><tr><td>Durée</td><td>secondes à jours</td><td>quelques minutes</td><td>prolongée</td><td>prolongée</td></tr><tr><td>Soulagée par</td><td>rien de net</td><td>repos, trinitrine</td><td>résiste à la trinitrine ; morphine</td><td>position assise penchée en avant</td></tr><tr><td>ECG</td><td>normal</td><td>normal ou ST-T</td><td>lésion (ST) puis onde Q</td><td>ST-T diffus</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>La crise d’angor dure le plus souvent <strong>2 à 10 minutes</strong>. Une douleur de repos de <strong>plus de 20 minutes</strong> doit faire traiter comme un infarctus (le syllabus donne « plus de 5 minutes »).</p></div><div class="bloc exemple"><div class="bloc-label">Sécurité</div><p>Toute douleur thoracique suspecte : ECG tout de suite. Ne pas attendre.</p></div>`},
+{title: "Palpitations", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>« Mon cœur s’emballe d’un coup, puis ça s’arrête net. »</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Normalement, on ne sent pas son cœur battre.</p></div><div class="tw"><table><tr><th>Type</th><th>Contexte</th><th>Sens</th></tr><tr><td>À début progressif, rythme régulier, environ 100/min</td><td>repas copieux, café, alcool, tabac, médicaments, anxiété</td><td>souvent bénin</td></tr><tr><td>Extrasystoles</td><td>battement prématuré puis pause</td><td>sensation d’arrêt fugitif</td></tr><tr><td>Début brusque, ≥ 150/min, régulier</td><td>cœur souvent sain (maladie de Bouveret)</td><td>tachycardie paroxystique</td></tr><tr><td>Rapides et anarchiques</td><td>cardiopathie</td><td>fibrillation auriculaire</td></tr></table></div>`},
+{title: "Syncope ou lipothymie ?", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un étudiant « tombe » à la chapelle : a-t-il complètement perdu connaissance ?</p></div><div class="tw"><table><tr><th></th><th>Lipothymie</th><th>Syncope</th></tr><tr><td>Début</td><td>progressif : bourdonnements, voile, sueurs</td><td>brutal</td></tr><tr><td>Connaissance</td><td>perte incomplète</td><td>perte complète</td></tr><tr><td>Pouls</td><td>petit, lent</td><td>absent</td></tr><tr><td>Durée</td><td>minutes à 30 min</td><td>secondes à 1 minute</td></tr><tr><td>Reprise</td><td>lente, fatigue</td><td>immédiate et totale</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Syncope : le cerveau n’est plus irrigué. Causes cardiaques (bloc auriculo-ventriculaire complet, rétrécissement aortique à l’effort, cardiomyopathie, Fallot) ou autres (hypotension orthostatique, sinus carotidien hypersensible).</p><p>L’épilepsie donne des convulsions sans arrêt circulatoire.</p></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Après une syncope : ausculter, compter le pouls, tension couché et debout, <strong>ECG</strong>.</p></div><h3>Toux et hémoptysie d’origine cardiaque</h3><p>Toux quinteuse ou expectoration séreuse : petit œdème pulmonaire. Hémoptysie : rétrécissement mitral, OAP, infarctus pulmonaire.</p>`},
+{title: "Inspecter et palper le cœur", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Votre main à plat sur la poitrine sent un frémissement comme le dos d’un chat qui ronronne.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Patient torse nu : sur le dos, sur le côté gauche (pour la pointe), assis penché en avant (pour la base). Inspecter : voussure, pulsations, jugulaires turgescentes, cyanose, hippocratisme.</p></div><div class="tw"><table><tr><th>Palpation</th><th>Constat</th><th>Penser à</th></tr><tr><td>Choc de pointe normal</td><td>4e-5e espace gauche, ligne médio-claviculaire, petit</td><td>cœur normal</td></tr><tr><td>Déplacé en bas</td><td>6e espace</td><td>hypertrophie du ventricule gauche</td></tr><tr><td>Déplacé en dehors</td><td>vers l’axillaire antérieure</td><td>hypertrophie droite</td></tr><tr><td>« En dôme » (Bard)</td><td>globuleux</td><td>insuffisance aortique</td></tr><tr><td>Signe de Harzer</td><td>battements sous la xiphoïde à gauche</td><td>ventricule droit hypertrophié</td></tr><tr><td>Frémissement (thrill)</td><td>vibration fine</td><td>souffle organique</td></tr><tr><td>Choc</td><td>bruit senti à la main</td><td>éclat de B1 ou de B2</td></tr></table></div><p>Périphérie : œdèmes des membres inférieurs prenant le godet, foie gros et sensible, <strong>reflux hépato-jugulaire</strong>. La percussion du cœur a peu d’intérêt depuis la radiographie.</p>`},
+{title: "Où écouter le cœur", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Quatre points, quatre valves. On écoute en tenant le pouls pour repérer B1.</p></div><figure><svg viewBox="0 0 320 240" width="100%" role="img" aria-label="Foyers d’auscultation cardiaque"><rect width="320" height="240" rx="12" fill="#f8fafc"/><path d="M160 25v180" stroke="#94a3b8" stroke-width="14" stroke-linecap="round"/><g stroke="#cbd5e1" stroke-width="5" fill="none"><path d="M152 55Q90 45 40 80M168 55Q230 45 280 80M152 90Q90 80 35 120M168 90Q230 80 285 120M152 125Q90 118 35 160M168 125Q230 118 285 160M152 160Q95 155 45 195M168 160Q225 155 275 195"/></g><g fill="#1d4ed8"><circle cx="133" cy="73" r="13"/><circle cx="187" cy="73" r="13"/><circle cx="224" cy="160" r="13"/><circle cx="160" cy="196" r="13"/></g><g fill="#fff" font-size="13" text-anchor="middle" font-weight="700"><text x="133" y="78">A</text><text x="187" y="78">P</text><text x="224" y="165">M</text><text x="160" y="201">T</text></g><g fill="#1f2937" font-size="11"><text x="12" y="20">Droite du patient</text><text x="308" y="20" text-anchor="end">Gauche</text></g></svg><figcaption>A aortique (2e espace droit) · P pulmonaire (2e espace gauche) · M mitral (pointe, 4e-5e espace) · T tricuspidien (xiphoïde)</figcaption></figure><div class="tw"><table><tr><th>Rythme</th><th>Valeur</th></tr><tr><td>Normal (cours)</td><td>50 à 100/min, moyenne 70</td></tr><tr><td>Tachycardie</td><td>> 100/min</td></tr><tr><td>Bradycardie (cours)</td><td>< 50/min</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>La norme usuelle chez l’adulte est <strong>60 à 100/min</strong> : on parle de bradycardie sous 60. Sportifs entraînés : 50 peut être normal. Rythme irrégulier : ECG.</p></div>`},
+{title: "Modifications des bruits du cœur", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Les bruits sont lointains, comme étouffés par un coussin.</p></div><div class="tw"><table><tr><th>Constat</th><th>Penser à</th></tr><tr><td>Les deux bruits assourdis</td><td>obésité, emphysème, épanchement péricardique, insuffisance cardiaque grave, infarctus</td></tr><tr><td>Éclat de B1 à la pointe</td><td>rétrécissement mitral</td></tr><tr><td>Éclat de B2 aortique / pulmonaire</td><td>hypertension artérielle / pulmonaire</td></tr><tr><td>Dédoublement de B2 non lié à la respiration</td><td>communication inter-auriculaire, entre autres</td></tr><tr><td>Claquement d’ouverture mitrale (juste après B2)</td><td>rétrécissement mitral</td></tr><tr><td>Galop (3 temps, sourd, avec tachycardie)</td><td>myocarde qui ne supporte plus</td></tr></table></div><p>Galop protodiastolique = B3 ; présystolique = B4 ; de sommation = les deux fusionnés quand le cœur va vite. Gauche : à la pointe ; droit : à la xiphoïde.</p>`},
+{title: "Les souffles cardiaques", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Entre les deux bruits, un « chhh ». À quel temps ? Où est-il le plus fort ? Vers où part-il ?</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Un souffle naît quand le sang passe par un orifice <strong>rétréci</strong> ou <strong>fuyant</strong>, ou quand le débit est trop grand (anémie).</p></div><div class="tw"><table><tr><th>Mécanisme</th><th>Temps</th><th>Exemples</th></tr><tr><td>Éjection</td><td>systolique (en losange)</td><td>rétrécissement aortique ou pulmonaire</td></tr><tr><td>Régurgitation</td><td>systolique (rectangulaire)</td><td>insuffisance mitrale ou tricuspide, communication inter-ventriculaire</td></tr><tr><td>Régurgitation</td><td>diastolique (triangulaire)</td><td>insuffisance aortique</td></tr><tr><td>Roulement de remplissage</td><td>diastolique, grave</td><td>rétrécissement mitral</td></tr></table></div><figure><svg viewBox="0 0 320 150" width="100%" role="img" aria-label="Forme des souffles"><rect width="320" height="150" rx="12" fill="#f8fafc"/><g stroke="#1f2937" stroke-width="3"><path d="M20 30v24M120 30v24M20 80v24M120 80v24M20 130v12M20 118v24M120 118v24M220 118v24"/></g><path d="M25 42L70 28L115 42L70 56Z" fill="#60a5fa"/><rect x="25" y="82" width="90" height="20" fill="#60a5fa"/><path d="M124 118v24l90 -12Z" fill="#60a5fa"/><g font-size="11" fill="#1f2937"><text x="135" y="46">Éjection systolique</text><text x="135" y="96">Régurgitation systolique</text><text x="225" y="134">Diastolique</text><text x="16" y="20">B1</text><text x="112" y="20">B2</text></g></svg><figcaption>La forme dessinée au phonocardiogramme.</figcaption></figure><div class="tw"><table><tr><th>Intensité</th><th>Description</th></tr><tr><td>1/6</td><td>à peine audible</td></tr><tr><td>2/6</td><td>net</td></tr><tr><td>3/6</td><td>bien entendu</td></tr><tr><td>4/6 et 5/6</td><td>intense, souvent avec thrill</td></tr><tr><td>6/6</td><td>entendu à distance</td></tr></table></div>`},
+{title: "Souffle : grave ou pas ? Et le frottement", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un enfant en bonne santé a un petit souffle qui change quand il se lève.</p></div><div class="tw"><table><tr><th>Souffle</th><th>Cause</th></tr><tr><td>Organique</td><td>lésion de valve ou communication anormale ; persiste aux changements de position</td></tr><tr><td>Fonctionnel</td><td>anneau dilaté, anémie, hyperthyroïdie</td></tr><tr><td>Anorganique (innocent)</td><td>cœur normal</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>L’inspiration forcée renforce les souffles du <strong>cœur droit</strong> ; l’expiration forcée ceux du <strong>cœur gauche</strong>.</p></div><div class="tw"><table><tr><th></th><th>Frottement péricardique</th><th>Frottement pleural</th></tr><tr><td>Siège</td><td>bord gauche du sternum, n’irradie pas</td><td>base du thorax</td></tr><tr><td>Apnée</td><td>persiste</td><td>disparaît</td></tr></table></div>`},
+{title: "Les artères", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Pouls radiaux forts, pouls fémoraux faibles chez un jeune hypertendu : pensez à une coarctation de l’aorte.</p></div><div class="flow"><div class="step">Inspecter</div><div class="arw">↓</div><div class="step">Palper tous les pouls, en comparant</div><div class="arw">↓</div><div class="step">Ausculter les gros troncs sans écraser</div><div class="arw">↓</div><div class="step">Mesurer la pression</div></div><div class="tw"><table><tr><th>Pouls</th><th>Où</th></tr><tr><td>Carotidien</td><td>cou, patient assis, un côté à la fois</td></tr><tr><td>Huméral / radial</td><td>dedans du biceps / gouttière radiale</td></tr><tr><td>Fémoral</td><td>triangle de Scarpa</td></tr><tr><td>Poplité</td><td>creux du genou, genoux un peu fléchis</td></tr><tr><td>Tibial postérieur</td><td>derrière la malléole interne</td></tr><tr><td>Pédieux</td><td>dos du pied</td></tr></table></div><div class="tw"><table><tr><th>Anomalie</th><th>Penser à</th></tr><tr><td>Disparition d’un pouls</td><td>artérite, embolie</td></tr><tr><td>Ample et bondissant (Corrigan), tête qui hoche (Musset)</td><td>insuffisance aortique</td></tr><tr><td>Faiblit à l’inspiration (pouls paradoxal)</td><td>péricardite abondante ou constrictive</td></tr><tr><td>Artère dure</td><td>athérosclérose, HTA ancienne</td></tr><tr><td>Souffle près de l’ombilic chez un hypertendu jeune</td><td>sténose d’une artère rénale</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Le double souffle crural de Durozier est un souffle <strong>systolique et diastolique</strong> (insuffisance aortique), entendu en comprimant légèrement l’artère fémorale. Pour la tension, gonfler 30 mmHg au-dessus de la disparition du pouls (le cours dit « environ 200 » ici et 160 plus haut).</p></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>HTA : ≥ 140/90 confirmée à plusieurs occasions. Différentielle large : insuffisance aortique ; pincée : insuffisance cardiaque grave, choc.</p></div>`},
+{title: "Les veines", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une patiente opérée, alitée, a un mollet douloureux et chaud. Le risque : que le caillot parte au poumon.</p></div><div class="tw"><table><tr><th>Signe</th><th>Penser à</th></tr><tr><td>Jugulaires turgescentes en permanence</td><td>insuffisance du ventricule droit, péricardite</td></tr><tr><td>Reflux hépato-jugulaire</td><td>insuffisance du ventricule droit</td></tr><tr><td>Œdème en pèlerine, veines à courant descendant</td><td>obstruction de la veine cave supérieure</td></tr><tr><td>Varices (augmentent debout)</td><td>incontinence des veines superficielles</td></tr><tr><td>Mollet douloureux, chaud, gonflé</td><td>phlébite profonde</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Pression veineuse périphérique normale : 3 à 12 cm d’eau. Basse dans les chocs hémorragique, septique ou hypovolémique.</p></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Le signe de <strong>Homans</strong> (douleur du mollet à la flexion dorsale du pied) est <strong>peu fiable</strong> : son absence n’élimine pas la phlébite. La confirmation se fait par écho-Doppler.</p></div>`},
+{title: "Appétit et déglutition", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un homme de 60 ans : « Au début la viande ne passait plus, maintenant même l’eau. »</p></div><div class="tw"><table><tr><th>Trouble</th><th>Sens</th></tr><tr><td>Anorexie</td><td>perte d’appétit ; dégoût de la viande : hépatite, cancer gastrique</td></tr><tr><td>Polyphagie</td><td>faim excessive ; avec amaigrissement et soif : diabète</td></tr><tr><td>Dysphagie</td><td>gêne à avaler ; aphagie = plus rien ne passe</td></tr></table></div><div class="tw"><table><tr><th></th><th>Dysphagie mécanique</th><th>Dysphagie fonctionnelle</th></tr><tr><td>Évolution</td><td>permanente, progressive</td><td>intermittente, capricieuse</td></tr><tr><td>Causes</td><td>cancer, sténose caustique, compression (goitre, tumeur médiastinale, grosse oreillette gauche)</td><td>méga-œsophage, spasmes</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Attention examen</div><p>Une dysphagie récente et progressive doit faire rechercher un <strong>cancer</strong> (endoscopie).</p></div>`},
+{title: "Les vomissements", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un enfant fébrile vomit « en jet », sans effort. Est-ce vraiment le ventre ?</p></div><div class="flow"><div class="step">Stimulus : tube digestif, péritoine, cœur, appareil vestibulaire</div><div class="arw">↓</div><div class="step">Nerfs vague et glossopharyngien</div><div class="arw">↓</div><div class="step">Centre au plancher du 4e ventricule</div><div class="arw">↓</div><div class="step">Inspiration, glotte fermée, pression abdominale : expulsion</div></div><div class="tw"><table><tr><th>Vomissement</th><th>Penser à</th></tr><tr><td>Aliments anciens, digérés</td><td>sténose du pylore</td></tr><tr><td>Matinal, à jeun</td><td>grossesse, alcool</td></tr><tr><td>Fécaloïde</td><td>occlusion</td></tr><tr><td>En jet, sans effort, bradycardie</td><td>hypertension intracrânienne, méningite</td></tr></table></div><p>Extra-digestifs : grossesse, infarctus, coqueluche, vertiges, médicaments (digitaliques), causes psychiques. Ne pas confondre avec la <strong>régurgitation</strong> (sans effort).</p>`},
+{title: "La diarrhée", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Trois selles moulées par jour : est-ce une diarrhée ? Non.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Diarrhée : selles <strong>trop liquides</strong> et trop fréquentes ou trop abondantes (> 250 g/jour). Mécanismes : motilité, sécrétion, malabsorption, maldigestion.</p></div><div class="tw"><table><tr><th>Chronique</th><th>Aspect</th><th>Penser à</th></tr><tr><td>Colique</td><td>matinale, impérieuse, alterne avec constipation</td><td>cancer du côlon, diverticules, amibiase</td></tr><tr><td>Grêlique</td><td>pâle, grasse, fétide ; amaigrissement</td><td>malabsorption, pancréas</td></tr><tr><td>Motrice</td><td>liquide, juste après les repas</td><td>hyperthyroïdie, neuropathie diabétique</td></tr></table></div><div class="tw"><table><tr><th></th><th>Diarrhée</th><th>Syndrome dysentérique</th></tr><tr><td>Selles</td><td>fécales, liquides</td><td>glaires, pus, sang, sans matières</td></tr><tr><td>Signes</td><td>variables</td><td>épreintes, ténesme</td></tr><tr><td>Causes</td><td>infections, etc.</td><td>amibiase, shigellose, rectocolite</td></tr></table></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Aiguë : chercher la <strong>déshydratation</strong>. Chronique : chercher la dénutrition. Toujours penser au toucher rectal.</p></div>`},
+{title: "La constipation", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Constipation apparue il y a deux mois chez un homme de 58 ans jusque-là régulier.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Retard d’évacuation : soit le côlon avance mal (stase), soit la défécation est troublée (dyschésie).</p></div><div class="tw"><table><tr><th>Profil</th><th>Orientation</th></tr><tr><td>Récente, transitoire</td><td>affection aiguë</td></tr><tr><td>Récente qui persiste</td><td>cause organique : rechercher un cancer colorectal</td></tr><tr><td>Ancienne</td><td>souvent fonctionnelle</td></tr></table></div><p>Autres causes : grossesse, alimentation, hypothyroïdie, parasitoses.</p>`},
+{title: "Les hémorragies digestives", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Selles noires comme du goudron, malaise en se levant.</p></div><div class="tw"><table><tr><th>Forme</th><th>Définition</th><th>Origine</th></tr><tr><td>Hématémèse</td><td>sang rouge ou noir vomi, non mousseux</td><td>œsophage, estomac, duodénum</td></tr><tr><td>Méléna</td><td>selles noires (sang digéré)</td><td>le plus souvent haute</td></tr><tr><td>Rectorragie</td><td>sang rouge par l’anus</td><td>côlon, rectum, anus (hémorroïdes)</td></tr><tr><td>Occulte</td><td>invisible ; anémie par manque de fer</td><td>à rechercher dans les selles</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Deux grandes causes d’hématémèse : <strong>ulcère gastro-duodénal</strong> et <strong>rupture de varices œsophagiennes</strong> (cirrhose).</p></div><div class="bloc exemple"><div class="bloc-label">Piège et urgence</div><p>Faux méléna : fer, bismuth, charbon, betteraves. Devant une vraie hémorragie : pouls et tension d’abord.</p></div>`},
+{title: "Analyser une douleur abdominale", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>« J’ai mal au ventre. » En neuf cases, le ventre devient lisible.</p></div><figure><svg viewBox="0 0 330 250" width="100%" role="img" aria-label="Les neuf régions de l’abdomen"><rect width="330" height="250" rx="12" fill="#f8fafc"/><g fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"><path d="M15 15h300v220H15z"/><path d="M115 15v220M215 15v220M15 88h300M15 162h300" fill="none"/></g><g font-size="12" text-anchor="middle" fill="#1f2937"><text x="65" y="48">Hypochondre D</text><text x="65" y="66" font-size="10">foie, vésicule</text><text x="165" y="48">Épigastre</text><text x="165" y="66" font-size="10">estomac, pancréas</text><text x="265" y="48">Hypochondre G</text><text x="265" y="66" font-size="10">estomac, angle G</text><text x="65" y="122">Flanc D</text><text x="65" y="140" font-size="10">côlon ascendant</text><text x="165" y="122">Ombilicale</text><text x="165" y="140" font-size="10">grêle, aorte</text><text x="265" y="122">Flanc G</text><text x="265" y="140" font-size="10">côlon descendant</text><text x="65" y="196">Fosse iliaque D</text><text x="65" y="214" font-size="10">cæcum, appendice</text><text x="165" y="196">Hypogastre</text><text x="165" y="214" font-size="10">vessie, utérus</text><text x="265" y="196">Fosse iliaque G</text><text x="265" y="214" font-size="10">sigmoïde, annexe</text></g></svg><figcaption>La droite du patient est à gauche du dessin.</figcaption></figure><div class="tw"><table><tr><th>Question</th><th>Exemples</th></tr><tr><td>Siège et irradiations</td><td>bretelle droite, en barre, dorsale</td></tr><tr><td>Type</td><td>crampe, brûlure, colique, coup de poignard</td></tr><tr><td>Horaire</td><td>rythmée par les repas ou non</td></tr><tr><td>Déclenchants</td><td>épices, aspirine, anti-inflammatoires, repas gras</td></tr><tr><td>Calmants</td><td>repas, vomissement, gaz, position</td></tr><tr><td>Accompagnement</td><td>fièvre, vomissements, transit, choc</td></tr></table></div>`},
+{title: "Les douleurs gastriques, biliaires, pancréatiques", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Douleur à l’épigastre qui revient quatre heures après le repas, calmée en mangeant, par périodes dans l’année.</p></div><div class="tw"><table><tr><th>Douleur</th><th>Siège</th><th>Caractères</th></tr><tr><td>Ulcère</td><td>épigastre ± dos</td><td>crampe, faim douloureuse ; gastrique environ 1 h 30, duodénal environ 4 h après le repas ; périodique ; calmée par les aliments</td></tr><tr><td>Gastrite</td><td>épigastre</td><td>brûlure précoce après repas, pyrosis, non périodique</td></tr><tr><td>Cancer gastrique</td><td>épigastre</td><td>atypique, irrégulière, non périodique</td></tr><tr><td>Vésiculaire</td><td>hypochondre droit → omoplate et épaule droites</td><td>colique hépatique, brutale, bloque la respiration, après repas gras</td></tr><tr><td>Cholédoque</td><td>idem</td><td>douleur, puis fièvre, puis ictère</td></tr><tr><td>Pancréatite aiguë</td><td>épigastre → gauche et dos</td><td>broiement transfixiant, prolongé, soulagé penché en avant</td></tr></table></div>`},
+{title: "Les douleurs intestinales, péritonéales, rapportées", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Le patient ne bouge plus : chaque toux réveille la douleur. Le ventre est dur comme du bois.</p></div><div class="tw"><table><tr><th>Douleur</th><th>Indice</th></tr><tr><td>Colique</td><td>ondes, soulagée par selles et gaz</td></tr><tr><td>Occlusion</td><td>colique + arrêt des gaz et des matières</td></tr><tr><td>Syndrome de Koenig</td><td>crise fixe de 30 min à 2 h qui finit par des gaz et des gargouillements : obstruction incomplète du grêle</td></tr><tr><td>Péritonite</td><td>permanente, augmentée par toux et palpation</td></tr><tr><td>Infarctus mésentérique</td><td>atroce, avec choc, contraste avec un ventre d’abord peu parlant</td></tr><tr><td>Pariétale</td><td>hématome du grand droit (anticoagulants)</td></tr><tr><td>Rapportée</td><td>infarctus du myocarde, rachis, organes génitaux</td></tr><tr><td>Métabolique</td><td>acidocétose diabétique</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Urgences</div><p>Ventre de bois, choc, arrêt des matières et des gaz : <strong>avis chirurgical immédiat</strong>.</p></div>`},
+{title: "Inspection et palpation de l’abdomen", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Commencez loin de l’endroit douloureux, mains réchauffées, en regardant le visage.</p></div><div class="flow"><div class="step">Patient sur le dos, jambes un peu fléchies ; examinateur à droite</div><div class="arw">↓</div><div class="step">Inspection : cicatrices, vergetures, circulation collatérale, forme, ondulations</div><div class="arw">↓</div><div class="step">Palpation superficielle</div><div class="arw">↓</div><div class="step">Palpation profonde</div><div class="arw">↓</div><div class="step">Percussion puis auscultation</div></div><div class="tw"><table><tr><th>Constat</th><th>Sens</th></tr><tr><td>Ventre de batracien</td><td>ascite moyenne</td></tr><tr><td>Ondulations péristaltiques</td><td>obstacle (pylore, occlusion)</td></tr><tr><td>Défense</td><td>le muscle se contracte à la pression : foyer inflammatoire</td></tr><tr><td>Contracture (ventre de bois)</td><td>péritonite</td></tr><tr><td>Douleur à la décompression</td><td>irritation du péritoine</td></tr></table></div><p>Masse : siège, taille, consistance, surface, mobilité, douleur.</p><h3>Les hernies</h3><p>Molles, <strong>réductibles</strong>, augmentées par la toux : inguinale (la plus fréquente), crurale (sous l’arcade), ventrale (cicatrice, ombilic, ligne blanche).</p><div class="bloc exemple"><div class="bloc-label">Sécurité</div><p>Hernie devenue douloureuse et irréductible : étranglement, urgence.</p></div>`},
+{title: "Percussion et ascite", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Le flanc droit est mat ; le patient se tourne sur le côté gauche et le flanc droit devient sonore.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Le liquide obéit à la pesanteur : l’intestin, plein d’air, flotte au-dessus.</p></div><div class="tw"><table><tr><th>Matité</th><th>Limite supérieure</th><th>Penser à</th></tr><tr><td>Des flancs, mobile</td><td>concave vers le haut</td><td>ascite</td></tr><tr><td>Sous l’ombilic, douloureuse</td><td>convexe</td><td>globe vésical</td></tr><tr><td>Médiane ou latérale</td><td>convexe</td><td>kyste de l’ovaire</td></tr></table></div><p><strong>Signe du flot</strong> : une chiquenaude sur un flanc se transmet à la main posée sur l’autre (un aide pose le bord de sa main au milieu). Disparition de la matité du foie : perforation d’un organe creux.</p><p>Auscultation : silence (occlusion, iléus), souffle (sténose, anévrysme, tumeur).</p>`},
+{title: "Le foie", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Vous palpez un bord sous les côtes à droite. Gros foie, ou foie simplement descendu ?</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Délimiter le bord supérieur par percussion, l’inférieur par palpation à l’inspiration. La <strong>flèche hépatique</strong> (ligne médio-claviculaire) mesure normalement 10 à 12 cm.</p></div><div class="tw"><table><tr><th>Situation</th><th>Flèche</th><th>Bord supérieur</th></tr><tr><td>Hépatomégalie</td><td>> 12 cm</td><td>en place</td></tr><tr><td>Ptose</td><td>normale</td><td>abaissé, sous le 5e espace</td></tr></table></div><div class="tw"><table><tr><th>Caractère</th><th>À préciser</th></tr><tr><td>Surface</td><td>lisse ou nodulaire</td></tr><tr><td>Consistance</td><td>molle, ferme, dure</td></tr><tr><td>Bord</td><td>mousse ou tranchant</td></tr><tr><td>Sensibilité</td><td>douloureux ou non (signe de Manson-Barr : ébranlement)</td></tr><tr><td>Signes associés</td><td>ictère, ascite, rate, angiomes, reflux hépato-jugulaire</td></tr></table></div>`},
+{title: "La rate", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Masse dans le flanc gauche : rate ou rein ?</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Partir de la <strong>fosse iliaque</strong> et remonter de 2 à 3 cm à chaque inspiration, sinon une très grosse rate échappe. Normalement, on ne la palpe pas.</p></div><div class="tw"><table><tr><th></th><th>Rate</th><th>Rein</th></tr><tr><td>Bord</td><td>crénelé (incisures)</td><td>lisse</td></tr><tr><td>Pôle supérieur</td><td>inaccessible</td><td>parfois accessible</td></tr><tr><td>Contact lombaire</td><td>non</td><td>oui</td></tr><tr><td>Avec la respiration</td><td>mobile</td><td>peu mobile</td></tr></table></div>`},
+{title: "L’appendicite", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Douleur de la fosse iliaque droite, nausées, petite fièvre chez un adolescent.</p></div><div class="tw"><table><tr><th>Signe</th><th>Manœuvre</th></tr><tr><td>Mac Burney</td><td>douleur au point appendiculaire</td></tr><tr><td>Blumberg</td><td>douleur au relâchement brusque</td></tr><tr><td>Rovsing</td><td>appuyer à gauche fait mal à droite</td></tr><tr><td>Douglas</td><td>douleur au toucher rectal ou vaginal</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Le point de Mac Burney est à l’union du <strong>tiers externe et des deux tiers internes</strong> de la ligne épine iliaque antéro-supérieure – ombilic, et non au milieu.</p></div><div class="bloc exemple"><div class="bloc-label">Ne pas oublier</div><p>Femme en âge de procréer : toujours penser à la grossesse extra-utérine.</p></div>`},
+{title: "Anus, rectum et toucher rectal", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>« Le toucher rectal, on ne le fait que si nécessaire ? » Devant un saignement ou une constipation récente, il est nécessaire.</p></div><div class="tw"><table><tr><th>Inspection</th><th>Aspect</th></tr><tr><td>Hémorroïdes externes</td><td>bourrelets bleutés ou rouges</td></tr><tr><td>Fissure</td><td>fente très douloureuse dans un pli</td></tr><tr><td>Fistule</td><td>orifice communiquant avec le rectum</td></tr></table></div><div class="flow"><div class="step">Expliquer et obtenir l’accord</div><div class="arw">↓</div><div class="step">Doigtier lubrifié, attendre le relâchement</div><div class="arw">↓</div><div class="step">Tonus, rétrécissement</div><div class="arw">↓</div><div class="step">Parois latérales : polypes, tumeurs</div><div class="arw">↓</div><div class="step">En avant : prostate ou col utérin ; Douglas</div><div class="arw">↓</div><div class="step">Regarder le doigtier (sang)</div></div><p>Positions : genu-pectorale (prostate), côté gauche (tumeur du rectum), dos cuisses fléchies (Douglas).</p>`},
+{title: "Urines : les plaintes", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Après un long voyage au soleil : douleur lombaire atroce descendant vers l’aine, envies pressantes, quelques gouttes rouges.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>C’est la <strong>colique néphrétique</strong> : l’uretère lutte contre un obstacle.</p></div><div class="tw"><table><tr><th>Trouble</th><th>Définition</th></tr><tr><td>Dysurie</td><td>miction difficile, en plusieurs temps (obstacle)</td></tr><tr><td>Pollakiurie</td><td>mictions fréquentes et peu abondantes</td></tr><tr><td>Brûlures</td><td>infection urinaire</td></tr><tr><td>Pyurie / hématurie</td><td>pus / sang dans les urines</td></tr><tr><td>Polyurie</td><td>> 2 L/24 h : diabète sucré ou insipide, néphropathie</td></tr><tr><td>Oligurie</td><td>< 300-500 mL/24 h</td></tr><tr><td>Anurie</td><td>< 100 mL/24 h</td></tr></table></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Normal : 1,5 à 2 L par jour, 3 à 5 mictions le jour, 1 à 2 la nuit.</p></div><div class="bloc exemple"><div class="bloc-label">Attention examen</div><p>Avant de parler d’anurie, éliminer une <strong>rétention</strong> (globe vésical).</p></div>`},
+{title: "L’épreuve des trois verres", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Du sang dans les urines : d’où vient-il ?</p></div><div class="cards"><div class="card"><b>Verre 1 seul rouge</b><span>Hématurie initiale : urètre, prostate.</span></div><div class="card"><b>Verre 3 seul rouge</b><span>Hématurie terminale : vessie.</span></div><div class="card"><b>Les 3 verres</b><span>Hématurie totale : rein (ou saignement abondant).</span></div></div><p>Hématurie microscopique : urines claires, détectée au microscope (> 10 globules rouges/mm³ ; compte d’Addis > 5 000/min).</p>`},
+{title: "Gros rein, points urétéraux, globe", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une main derrière dans la fosse lombaire, une main devant : quelque chose cogne entre les deux.</p></div><div class="tw"><table><tr><th>Signe</th><th>Sens</th></tr><tr><td>Contact lombaire</td><td>une masse s’interpose entre les deux mains : gros rein</td></tr><tr><td>Ballottement</td><td>la main arrière renvoie la masse vers la main avant</td></tr><tr><td>Point urétéral supérieur</td><td>angle entre côte et muscles du dos</td></tr><tr><td>Point urétéral moyen</td><td>paroi abdominale, ligne entre les deux épines iliaques</td></tr><tr><td>Point inférieur</td><td>au toucher pelvien</td></tr></table></div><p>Rein normal : non palpable. Gros rein : ptose, kyste, tumeur, polykystose. <strong>Globe vésical</strong> : matité sous l’ombilic, convexe vers le haut, douloureuse.</p>`},
+{title: "Appareil génital féminin : interroger", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Retard de règles, petites pertes brunes, douleur d’un côté : quelle urgence ?</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Puberté : seins vers 10-11 ans, premières règles vers 12-13 ans. Cycle moyen 28-30 jours, règles 4-6 jours. Noter gestité, parité, avortements, enfants vivants, contraception, ménopause, chirurgie, infections, stérilité.</p></div><div class="tw"><table><tr><th>Leucorrhées</th><th>Penser à</th></tr><tr><td>Blanches « lait caillé » + prurit</td><td>candidose (grossesse, diabète)</td></tr><tr><td>Jaunâtres, mousseuses, odorantes</td><td>trichomonase</td></tr><tr><td>Purulentes, sans prurit</td><td>cervicite bactérienne</td></tr></table></div><div class="tw"><table><tr><th>Terme</th><th>Définition</th></tr><tr><td>Ménorragie</td><td>règles trop abondantes ou longues (fibrome)</td></tr><tr><td>Métrorragie</td><td>saignement en dehors des règles (éliminer un cancer)</td></tr><tr><td>Aménorrhée</td><td>absence de règles (d’abord penser à la grossesse)</td></tr><tr><td>Spanioménorrhée</td><td>règles espacées</td></tr><tr><td>Pollakiménorrhée</td><td>règles rapprochées</td></tr><tr><td>Dysménorrhée</td><td>règles douloureuses</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Réponse</div><p>Le cas décrit est une <strong>grossesse extra-utérine</strong> jusqu’à preuve du contraire : urgence.</p></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>La ménopause survient habituellement entre <strong>45 et 55 ans</strong> (le syllabus indique 40-50).</p></div>`},
+{title: "L’examen gynécologique", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Vessie vide, explications données, consentement, présence d’un témoin : l’examen peut commencer.</p></div><div class="flow"><div class="step">Inspection : seins, pilosité, vulve</div><div class="arw">↓</div><div class="step">Palpation et percussion du bas-ventre</div><div class="arw">↓</div><div class="step">Spéculum (avant le toucher) : col</div><div class="arw">↓</div><div class="step">Toucher vaginal combiné au palper : utérus, annexes, culs-de-sac</div><div class="arw">↓</div><div class="step">Regarder le doigtier</div></div><div class="tw"><table><tr><th>Col</th><th>Signification</th></tr><tr><td>Conique / cylindrique / atrophique</td><td>nullipare / multipare / ménopause</td></tr><tr><td>Ferme, comme le bout du nez</td><td>normal</td></tr><tr><td>Mou</td><td>grossesse</td></tr><tr><td>Ulcération, bourgeon</td><td>suspect de cancer</td></tr></table></div><p>Ovaires normaux habituellement non palpés. Chez la fille vierge : toucher rectal à la place du toucher vaginal.</p>`},
+{title: "Appareil génital masculin", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un garçon de 14 ans a une douleur brutale et très intense d’un testicule en pleine nuit.</p></div><div class="tw"><table><tr><th>Anomalie</th><th>Définition</th></tr><tr><td>Phimosis</td><td>prépuce qui ne se rétracte pas</td></tr><tr><td>Paraphimosis</td><td>prépuce rétracté qui ne revient plus : urgence</td></tr><tr><td>Chancre indolore</td><td>syphilis</td></tr><tr><td>Priapisme</td><td>érection douloureuse prolongée (penser à la drépanocytose) : urgence</td></tr><tr><td>Cryptorchidie</td><td>testicule non descendu</td></tr><tr><td>Hydrocèle</td><td>liquide dans la vaginale : rénitent, non réductible</td></tr><tr><td>Orchi-épididymite</td><td>bourse rouge, chaude, douloureuse</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Ajout important : une douleur testiculaire brutale est une <strong>torsion</strong> jusqu’à preuve du contraire, à opérer dans les heures.</p></div><p>Prostate (toucher rectal) : normalement petite, symétrique, élastique, avec un sillon médian. Grosse et régulière : adénome ; dure ou irrégulière : suspecter un cancer.</p>`},
+{title: "Appareil locomoteur : les douleurs", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Il marche 200 mètres, une crampe au mollet l’arrête, le repos le soulage, puis cela recommence.</p></div><div class="tw"><table><tr><th>Douleur</th><th>Caractère</th></tr><tr><td>Arthralgie</td><td>douleur d’une articulation sans signe local</td></tr><tr><td>Arthrite</td><td>douleur + inflammation</td></tr><tr><td>Osseuse</td><td>fracture, infection, myélome</td></tr><tr><td>Névralgie</td><td>trajet d’un nerf ou d’une racine</td></tr><tr><td>Claudication intermittente</td><td>artérite : crampe à la marche, cède au repos</td></tr><tr><td>Rapportée</td><td>bras gauche dans l’angor</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Lombalgies : douleur locale, compression d’une racine ou organe à distance (rein, ulcère, pancréas). Causes : hernie discale, tuberculose, autres infections, rhumatismes, arthrose.</p></div>`},
+{title: "Les douleurs radiculaires", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>La douleur descend de la fesse jusqu’au gros orteil, et la toux la réveille.</p></div><div class="tw"><table><tr><th>Racine</th><th>Trajet</th><th>Manœuvre</th></tr><tr><td>L5 (sciatique)</td><td>fesse, arrière de cuisse, côté externe de jambe, dos du pied, gros orteil</td><td>Lasègue</td></tr><tr><td>S1 (sciatique)</td><td>fesse, arrière de cuisse et mollet, talon, petits orteils</td><td>Lasègue ; réflexe achilléen</td></tr><tr><td>Crurale (L2 à L4)</td><td>devant de la cuisse, genou</td><td>Lasègue inversé (sur le ventre)</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Le <strong>signe de Lasègue</strong> se cherche patient sur le dos en levant passivement la jambe tendue : la douleur sciatique apparaît. La description du syllabus (s’asseoir chevilles maintenues) n’est pas la manœuvre classique.</p></div><div class="bloc exemple"><div class="bloc-label">Drapeaux rouges</div><p>Perte de force, anesthésie en selle, troubles urinaires : syndrome de la queue de cheval, urgence.</p></div>`},
+{title: "Examiner démarche et membres", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Après une chute, un homme soutient son avant-bras avec l’autre main. Vous savez déjà quelque chose.</p></div><div class="tw"><table><tr><th>Démarche</th><th>Penser à</th></tr><tr><td>Boiterie</td><td>douleur, membre court, raideur</td></tr><tr><td>Steppage (on lève haut le pied tombant)</td><td>paralysie de la loge antéro-externe</td></tr><tr><td>Talonnante</td><td>perte de la sensibilité profonde</td></tr><tr><td>Ébrieuse</td><td>cervelet</td></tr><tr><td>En fauchant</td><td>hémiplégie ancienne</td></tr></table></div><p><strong>Fracture récente</strong> : déformation, raccourcissement, œdème, douleur exquise en un point.</p><div class="tw"><table><tr><th>Déformation</th><th>Description</th></tr><tr><td>Varus / valgus</td><td>dévié vers la ligne médiane / à l’opposé</td></tr><tr><td>Équin / talus</td><td>pied pointé en bas / relevé</td></tr><tr><td>Pied bot</td><td>varus + équin</td></tr></table></div><p>Mesurer : membre supérieur de l’acromion à la styloïde ulnaire ; membre inférieur de l’épine iliaque antéro-supérieure à la malléole interne. Genou gonflé : <strong>choc rotulien</strong>.</p>`},
+{title: "Le rachis", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une bosse anguleuse au milieu du dos chez un patient qui maigrit et a de la fièvre le soir.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Normal : cyphose dorsale et lordose lombaire légères.</p></div><div class="tw"><table><tr><th>Anomalie</th><th>Penser à</th></tr><tr><td>Lordose lombaire effacée</td><td>lombalgie (contracture)</td></tr><tr><td>Cyphose exagérée</td><td>dos voûté</td></tr><tr><td>Scoliose</td><td>déviation latérale compensée</td></tr><tr><td>Gibbosité anguleuse</td><td>mal de Pott (tuberculose)</td></tr></table></div>`},
+{title: "Conscience et coma", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Il ouvre les yeux quand on l’appelle, répond lentement et se rendort.</p></div><div class="tw"><table><tr><th>Trouble</th><th>Description</th></tr><tr><td>Obnubilation</td><td>somnolence, réponses lentes</td></tr><tr><td>Confusion</td><td>idées incohérentes</td></tr><tr><td>Délire</td><td>confusion + agitation, hallucinations</td></tr><tr><td>Coma</td><td>perte de conscience durable, fonctions végétatives plus ou moins conservées</td></tr></table></div><div class="tw"><table><tr><th>Stade</th><th>Caractères</th></tr><tr><td>1 léger (vigil)</td><td>répond encore en partie, clignement à la menace</td></tr><tr><td>2 confirmé</td><td>plus de perception ; réaction motrice adaptée à la douleur</td></tr><tr><td>3 carus</td><td>seulement une réaction désordonnée ; troubles végétatifs, fausses routes</td></tr><tr><td>4 dépassé</td><td>plus de respiration spontanée, hypotonie, mydriase</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Complément indispensable en pratique, absent de ce passage : le <strong>score de Glasgow</strong> (ouverture des yeux 1-4, réponse verbale 1-5, réponse motrice 1-6 ; total 3 à 15). <strong>≤ 8 : coma grave</strong>, protéger les voies aériennes. Toujours doser la <strong>glycémie</strong>.</p></div>`},
+{title: "Fonctions supérieures et langage", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un hémiplégique droit comprend tout mais n’arrive pas à sortir ses mots.</p></div><div class="tw"><table><tr><th>Fonction</th><th>Test</th></tr><tr><td>Orientation</td><td>date, lieu, personnes</td></tr><tr><td>Humeur, comportement</td><td>instabilité, euphorie, agressivité</td></tr><tr><td>Mémoire</td><td>récente / ancienne</td></tr><tr><td>Pensée</td><td>obsessions, phobies, hallucinations</td></tr><tr><td>Calcul et connaissances</td><td>calcul impossible : lobe pariétal</td></tr></table></div><div class="tw"><table><tr><th>Aphasie</th><th>Parler</th><th>Comprendre</th></tr><tr><td>Broca (motrice)</td><td>difficile</td><td>conservé</td></tr><tr><td>Wernicke (sensorielle)</td><td>fluide mais souvent incohérent</td><td>atteint</td></tr></table></div><p>L’hémisphère gauche porte le langage chez presque tous les droitiers et la majorité des gauchers (environ 7 sur 10 ; le cours dit 50 %).</p>`},
+{title: "Posture et marche en neurologie", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Debout pieds joints, tout va bien. Il ferme les yeux : il vacille et va tomber.</p></div><div class="tw"><table><tr><th>Atteinte</th><th>Posture</th><th>Marche</th></tr><tr><td>Sensibilité profonde</td><td>Romberg : ne tient pas les yeux fermés</td><td>talonnante</td></tr><tr><td>Vestibule</td><td>dévie et tombe du côté atteint</td><td>déviation</td></tr><tr><td>Cervelet</td><td>pieds écartés, même yeux ouverts</td><td>ébrieuse</td></tr><tr><td>Voie pyramidale</td><td>—</td><td>en fauchant</td></tr></table></div>`},
+{title: "Nerfs crâniens I à VI", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une paupière tombe, l’œil regarde en dehors, la pupille est large.</p></div><div class="tw"><table><tr><th>Nerf</th><th>Comment tester</th><th>Atteinte</th></tr><tr><td>I olfactif</td><td>odeurs, une narine à la fois</td><td>anosmie</td></tr><tr><td>II optique</td><td>acuité, champ visuel, fond d’œil</td><td>amaurose, scotome, hémianopsie</td></tr><tr><td>III oculomoteur</td><td>mouvements des yeux, pupille</td><td>ptosis, strabisme divergent, mydriase aréactive</td></tr><tr><td>IV trochléaire</td><td>regard</td><td>diplopie verticale</td></tr><tr><td>V trijumeau</td><td>sensibilité de la face, mastication, cornée</td><td>trouble de mastication, réflexe cornéen aboli</td></tr><tr><td>VI abducens</td><td>regard en dehors</td><td>strabisme convergent, diplopie horizontale</td></tr></table></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Le cas : paralysie du III.</p></div>`},
+{title: "La paralysie faciale", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>La bouche est déviée. Le patient peut-il fermer l’œil ? Tout se joue là.</p></div><div class="tw"><table><tr><th></th><th>Périphérique</th><th>Centrale (ex. AVC)</th></tr><tr><td>Front</td><td>rides effacées</td><td>conservé</td></tr><tr><td>Œil</td><td>ne se ferme pas (lagophtalmie)</td><td>se ferme</td></tr><tr><td>Signe de Charles Bell</td><td>présent : le globe monte</td><td>absent</td></tr><tr><td>Bas du visage</td><td>commissure tombante, bouche déviée du côté sain</td><td>idem</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Le haut du visage reçoit une commande des deux hémisphères : une lésion au-dessus du noyau l’épargne.</p></div><p>Chez le comateux : la manœuvre de Pierre Marie et Foix (pression derrière la mâchoire) fait grimacer le côté sain.</p><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Le VII commande la <strong>mimique</strong> et le goût des deux tiers avant de la langue. Les troubles de la mastication et de la sensibilité de la face relèvent du V ; le syllabus les répète par erreur au VII. Le réflexe cornéen a une voie sensitive V et une voie motrice VII.</p></div>`},
+{title: "Nerfs crâniens VIII à XII", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Voix bitonale et fausses routes après un AVC.</p></div><div class="tw"><table><tr><th>Nerf</th><th>Atteinte</th></tr><tr><td>VIII cochléo-vestibulaire</td><td>acouphènes, surdité ; vertiges, troubles de l’équilibre</td></tr><tr><td>IX glossopharyngien</td><td>perte du goût, gêne à avaler, pharynx moins sensible</td></tr><tr><td>X vague</td><td>paralysie du voile et du larynx, voix bitonale</td></tr><tr><td>XI spinal</td><td>sterno-cléido-mastoïdien et trapèze faibles</td></tr><tr><td>XII hypoglosse</td><td>hémilangue atrophiée et paralysée</td></tr></table></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Noyaux : III-IV aux pédoncules, V à VIII à la protubérance, IX à XII au bulbe.</p></div>`},
+{title: "Force et tonus", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Bras qui résiste puis cède d’un coup, ou résistance continue comme un tuyau de plomb ?</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p><strong>Parésie</strong> : force diminuée ; paralysie : force nulle. Épreuves de <strong>Barré</strong> (sur le ventre, jambes à angle droit) et de <strong>Mingazzini</strong> (sur le dos, cuisses et jambes à angle droit) : le côté faible tombe.</p></div><div class="tw"><table><tr><th></th><th>Hypertonie pyramidale</th><th>Hypertonie extrapyramidale</th></tr><tr><td>Aspect</td><td>élastique, « lame de canif »</td><td>plastique, « tuyau de plomb », roue dentée</td></tr><tr><td>Répartition</td><td>certains groupes (fléchisseurs au bras, extenseurs à la jambe)</td><td>diffuse</td></tr><tr><td>Force</td><td>diminuée</td><td>conservée</td></tr><tr><td>Réflexes</td><td>vifs</td><td>normaux</td></tr><tr><td>Exemple</td><td>AVC</td><td>Parkinson</td></tr></table></div><p>Hypotonie : cervelet, nerf périphérique, phase initiale d’une lésion centrale. Coordination : doigt-nez, talon-genou.</p>`},
+{title: "Les réflexes", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un coup de marteau sous la rotule : rien à gauche, vif à droite.</p></div><div class="tw"><table><tr><th>Réflexe</th><th>Racine principale</th><th>Réponse</th></tr><tr><td>Bicipital</td><td>C5-C6</td><td>flexion de l’avant-bras</td></tr><tr><td>Stylo-radial</td><td>C6</td><td>flexion de l’avant-bras</td></tr><tr><td>Tricipital</td><td>C7</td><td>extension de l’avant-bras</td></tr><tr><td>Rotulien</td><td>L4</td><td>extension de la jambe</td></tr><tr><td>Achilléen</td><td>S1</td><td>flexion plantaire</td></tr><tr><td>Abdominal</td><td>D6-D12</td><td>contraction de la paroi</td></tr><tr><td>Crémastérien</td><td>L1-L2</td><td>montée du testicule</td></tr></table></div><div class="tw"><table><tr><th>Constat</th><th>Sens</th></tr><tr><td>Aboli</td><td>arc réflexe coupé (racine, nerf, corne antérieure)</td></tr><tr><td>Vif, avec clonus</td><td>lésion pyramidale</td></tr><tr><td><strong>Babinski</strong> : le gros orteil monte lentement</td><td>lésion pyramidale (normal chez le nourrisson)</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Réflexes du tronc cérébral : photomoteur, cornéen, déglutition. Leur disparition signe un coma profond.</p></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Le réflexe stylo-radial donne une flexion de l’<strong>avant-bras</strong> (le syllabus dit de la main). Les racines C5 à C7 sont un complément.</p></div>`},
+{title: "La sensibilité", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Yeux fermés, on lui bouge le gros orteil : il ne sait pas dire s’il monte ou descend.</p></div><div class="tw"><table><tr><th>Sensibilité</th><th>Outil</th></tr><tr><td>Tactile</td><td>coton</td></tr><tr><td>Douleur</td><td>aiguille</td></tr><tr><td>Température</td><td>tubes chaud et froid</td></tr><tr><td>Vibratoire</td><td>diapason sur l’os</td></tr><tr><td>Position</td><td>mobiliser le gros orteil</td></tr><tr><td>Stéréognosie</td><td>reconnaître un objet en main</td></tr></table></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Toujours yeux fermés et en comparant les deux côtés.</p></div>`},
+{title: "Le syndrome méningé", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Céphalées intenses, vomissements, la lumière fait mal, la nuque refuse de plier.</p></div><div class="cards"><div class="card"><b>Trépied fonctionnel</b><span>Céphalées (constantes), vomissements en jet, constipation.</span></div><div class="card"><b>Raideur de nuque</b><span>On ne peut pas fléchir la tête.</span></div><div class="card"><b>Brudzinski</b><span>Fléchir la nuque fait fléchir les membres inférieurs.</span></div><div class="card"><b>Kernig</b><span>Impossible de lever les jambes tendues à angle droit ; en s’asseyant, les genoux plient.</span></div></div><div class="bloc exemple"><div class="bloc-label">Urgence</div><p>Méningite bactérienne suspectée : ne pas retarder les antibiotiques.</p></div>`},
+{title: "La ponction lombaire", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Pour voir le liquide céphalo-rachidien, on entre sous la moelle, là où il n’y a plus que des racines.</p></div><div class="flow"><div class="step">Vérifier les contre-indications</div><div class="arw">↓</div><div class="step">Couché en chien de fusil (ou assis, dos rond)</div><div class="arw">↓</div><div class="step">Repère : ligne des crêtes iliaques</div><div class="arw">↓</div><div class="step">Aiguille à mandrin, médiane, légèrement vers la tête</div><div class="arw">↓</div><div class="step">Recueillir dans des tubes</div></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Espaces usuels : <strong>L3-L4 ou L4-L5</strong> (le syllabus cite L4-L5 ou L5-S1). Contre-indications à connaître : signes d’hypertension intracrânienne ou de focalisation (imagerie d’abord), trouble de la coagulation, infection de la peau au point de ponction.</p></div>`},
+{title: "Ponctions pleurale et d’ascite", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un épanchement abondant gêne la respiration : la ponction diagnostique et soulage.</p></div><div class="flow"><div class="step">Patient assis, dos rond</div><div class="arw">↓</div><div class="step">Désinfection, anesthésie locale (xylocaïne sans adrénaline)</div><div class="arw">↓</div><div class="step">Aiguille au bord <b>supérieur</b> de la côte inférieure, en aspirant</div><div class="arw">↓</div><div class="step">Prélever, puis évacuer lentement (pas plus d’environ 1 L)</div><div class="arw">↓</div><div class="step">Surveiller, contrôler par radiographie</div></div><div class="tw"><table><tr><th>Complication</th><th>Alerte</th></tr><tr><td>Malaise vagal</td><td>pâleur, sueurs, pouls <strong>lent</strong>, tension basse</td></tr><tr><td>Pneumothorax</td><td>point de côté, toux, dyspnée</td></tr><tr><td>Œdème de réexpansion</td><td>toux, mousse rosée (évacuation trop rapide)</td></tr><tr><td>Hémorragie / nerf</td><td>liquide sanglant, douleur vive</td></tr><tr><td>Allergie à l’anesthésique</td><td>prurit, éruption, chute de tension</td></tr><tr><td>Infection</td><td>fièvre les jours suivants</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Le syllabus donne la tachycardie pour le malaise vagal ; il s’accompagne au contraire d’une <strong>bradycardie</strong>.</p></div><p><strong>Ponction d’ascite</strong> : prélever ou évacuer le liquide péritonéal. Complément : le plus souvent en fosse iliaque gauche, en zone mate, avec asepsie.</p>`},
+{title: "Synthèse : de la plainte au diagnostic", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Homme de 45 ans : fièvre depuis 3 jours, point de côté droit, crachats rouillés.</p></div><div class="tw"><table><tr><th>Étape</th><th>Ce que vous trouvez</th></tr><tr><td>Inspection</td><td>polypnée, ampliation diminuée à droite</td></tr><tr><td>Palpation</td><td>vibrations vocales augmentées</td></tr><tr><td>Percussion</td><td>matité</td></tr><tr><td>Auscultation</td><td>crépitants, souffle tubaire</td></tr></table></div><div class="flow"><div class="step">Syndrome : condensation pulmonaire non rétractile</div><div class="arw">↓</div><div class="step">Hypothèse : pneumonie franche lobaire aiguë</div><div class="arw">↓</div><div class="step">Différentiel : tuberculose, pleurésie, embolie</div><div class="arw">↓</div><div class="step">Confirmation : radiographie, examen des crachats</div></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Signe → syndrome → hypothèses → examens → diagnostic → traitement et suivi.</p></div>`},
+{title: "Cas à résoudre vous-même", content: `<p>Cachez la réponse, raisonnez à voix haute.</p><div class="tw"><table><tr><th>Cas</th><th>Votre raisonnement attendu</th></tr><tr><td>Orthopnée, râles des deux bases, galop, jambes gonflées</td><td>insuffisance cardiaque gauche puis globale</td></tr><tr><td>Céphalées, fièvre, raideur de nuque</td><td>syndrome méningé : urgence</td></tr><tr><td>Ascite, rate palpable, veines abdominales, angiomes stellaires</td><td>hypertension portale sur cirrhose</td></tr><tr><td>Ictère précédé de douleur et de fièvre</td><td>obstacle du cholédoque avec infection</td></tr><tr><td>Hémiplégie, bouche déviée mais œil qui se ferme</td><td>paralysie faciale centrale : AVC</td></tr></table></div>`},
+{title: "Source et limites du cours", content: `<p>Cours réécrit pour Studia à partir des <em>Éléments de sémiologie médicale</em> du Professeur François LEPIRA Bompeka (213 pages).</p><ul><li>Les encadrés « Correction par rapport au syllabus » signalent les points à vérifier avec l’enseignant ; à l’examen, connaître aussi la formulation du syllabus.</li><li>Les rubriques « Sécurité » et « Urgence » sont des ajouts pédagogiques.</li><li>Les figures du syllabus ne sont pas reproduites ; les schémas ici sont simplifiés.</li><li>Ce cours aide à apprendre ; il ne remplace ni l’enseignement au lit du malade ni un protocole de soins.</li></ul>`},
+{title: "Quiz final", content: `<p>Répondez sans revenir en arrière, puis validez.</p><div class="quiz-container"><div id="quizQuestions"></div><button class="quiz-btn-submit" id="submitQuiz">Valider mes réponses</button><div class="quiz-result" id="quizResult"></div></div>`}
+];
+const questions = [
+ {
+  "text": "Un signe recueilli à l’interrogatoire est un signe…",
+  "options": [
+   "pathognomonique",
+   "physique",
+   "fonctionnel",
+   "paraclinique"
+  ],
+  "correct": 2
+ },
+ {
+  "text": "Quel bruit de Korotkoff définit la diastolique chez l’adulte ?",
+  "options": [
+   "Le premier bruit",
+   "Le silence auscultatoire",
+   "Le deuxième bruit",
+   "La disparition des bruits (5e phase)"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "165/102 mmHg correspond à…",
+  "options": [
+   "normale haute",
+   "HTA grade 2",
+   "HTA grade 3",
+   "HTA grade 1"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "Une fièvre en plateau à 40 °C évoque surtout…",
+  "options": [
+   "la maladie de Hodgkin",
+   "la tuberculose",
+   "la fièvre typhoïde",
+   "la brucellose"
+  ],
+  "correct": 2
+ },
+ {
+  "text": "Une lésion rouge qui ne s’efface pas à la vitropression est…",
+  "options": [
+   "une érythrose",
+   "un purpura",
+   "un érythème",
+   "une cyanose"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "L’angle de Louis correspond à…",
+  "options": [
+   "la 4e côte",
+   "la 7e côte",
+   "la 2e côte",
+   "la 1re côte"
+  ],
+  "correct": 2
+ },
+ {
+  "text": "Une bradypnée expiratoire avec sifflements évoque…",
+  "options": [
+   "un corps étranger laryngé",
+   "une acidose métabolique",
+   "une diphtérie",
+   "l’asthme"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "La respiration de Kussmaul traduit…",
+  "options": [
+   "une fracture de côte",
+   "une acidose métabolique",
+   "une crise d’asthme",
+   "une obstruction laryngée"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "Des crachats mousseux, rosés et très abondants évoquent…",
+  "options": [
+   "un asthme bronchique",
+   "une pneumonie",
+   "un œdème aigu du poumon",
+   "un kyste hydatique"
+  ],
+  "correct": 2
+ },
+ {
+  "text": "Des vibrations vocales augmentées traduisent…",
+  "options": [
+   "un pneumothorax",
+   "un emphysème",
+   "une pleurésie",
+   "une condensation pulmonaire"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "Matité et abolition du murmure avec courbe de Damoiseau :",
+  "options": [
+   "bronchite chronique",
+   "épanchement pleural liquidien",
+   "pneumothorax",
+   "emphysème"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "Quel bruit disparaît en apnée ?",
+  "options": [
+   "le souffle aortique",
+   "le frottement péricardique",
+   "le bruit B1",
+   "le frottement pleural"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "Une dyspnée aux efforts légers correspond à la classe NYHA…",
+  "options": [
+   "IV",
+   "II",
+   "III",
+   "I"
+  ],
+  "correct": 2
+ },
+ {
+  "text": "Le bruit B1 correspond à la fermeture…",
+  "options": [
+   "des valves sigmoïdes",
+   "de la seule valve pulmonaire",
+   "des valves auriculo-ventriculaires",
+   "de la seule valve aortique"
+  ],
+  "correct": 2
+ },
+ {
+  "text": "Une douleur rétrosternale à l’effort, cédant au repos, évoque…",
+  "options": [
+   "un infarctus",
+   "une névrose cardiaque",
+   "une péricardite",
+   "un angor"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "Une douleur soulagée en se penchant en avant évoque…",
+  "options": [
+   "une péricardite",
+   "un angor",
+   "un infarctus",
+   "un pneumothorax"
+  ],
+  "correct": 0
+ },
+ {
+  "text": "Le foyer pulmonaire se situe au…",
+  "options": [
+   "2e espace intercostal gauche",
+   "niveau de la xiphoïde",
+   "2e espace intercostal droit",
+   "5e espace gauche"
+  ],
+  "correct": 0
+ },
+ {
+  "text": "Un roulement diastolique à la pointe évoque…",
+  "options": [
+   "une communication inter-ventriculaire",
+   "un rétrécissement mitral",
+   "un rétrécissement aortique",
+   "une insuffisance mitrale"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "La flèche hépatique normale chez l’adulte est de…",
+  "options": [
+   "20 à 22 cm",
+   "10 à 12 cm",
+   "15 à 18 cm",
+   "4 à 6 cm"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "Matité des flancs mobile à limite concave vers le haut :",
+  "options": [
+   "splénomégalie",
+   "globe vésical",
+   "kyste de l’ovaire",
+   "ascite"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "Le signe de Rovsing consiste à…",
+  "options": [
+   "appuyer à gauche et provoquer une douleur à droite",
+   "percuter la région hépatique",
+   "relâcher brusquement à droite",
+   "lever la jambe tendue"
+  ],
+  "correct": 0
+ },
+ {
+  "text": "Une hématurie initiale oriente vers…",
+  "options": [
+   "la vessie",
+   "l’urètre ou la prostate",
+   "l’uretère",
+   "le rein"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "Devant une douleur testiculaire brutale, il faut d’abord penser à…",
+  "options": [
+   "une cryptorchidie",
+   "une hydrocèle",
+   "un phimosis",
+   "une torsion du testicule"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "Dans la paralysie faciale centrale…",
+  "options": [
+   "les rides du front sont effacées",
+   "la fermeture de l’œil est conservée",
+   "toute la face est également atteinte",
+   "le signe de Charles Bell est présent"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "La démarche talonnante traduit une atteinte…",
+  "options": [
+   "du nerf facial",
+   "de la sensibilité profonde",
+   "du cervelet",
+   "de la voie pyramidale"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "Le réflexe achilléen explore surtout la racine…",
+  "options": [
+   "D8",
+   "L4",
+   "C7",
+   "S1"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "Une hypertonie en « roue dentée » évoque…",
+  "options": [
+   "la maladie de Parkinson",
+   "un accident vasculaire cérébral",
+   "un syndrome cérébelleux",
+   "une atteinte du nerf périphérique"
+  ],
+  "correct": 0
+ },
+ {
+  "text": "Quel signe appartient au syndrome méningé ?",
+  "options": [
+   "Kernig",
+   "Homans",
+   "Murphy",
+   "Harzer"
+  ],
+  "correct": 0
+ }
+];
+
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "STUDIA · " + COURSE_TITLE;
+document.title = "STUDIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"M1_BIOMED_Semiologie_Medicale","base":"audio_files/","available":[],"count":0,"sizeMo":0,"sizes":{},"fallback":{}};
+  var CACHE = "ecolia-cours-v1";
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+    var audio = new Audio();
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+    function cur() { try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {} return 0; }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () { var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok); },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) { try { CoursInterface.delete(nameN(n)); } catch (e) {} writeOk(readOk().filter(function (x) { return x !== n; })); return Promise.resolve(); }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) { return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); }).then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; }); },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer); bnMode = mode; txtEl.textContent = text; actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; } else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial" ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet." : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner }, { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") { txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%"; }
+          else { showBanner("progress", msg, [{ label: "Annuler", fn: function () { dl.cancel = true; } }], Math.round(done / total * 100)); }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez." : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER); refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);
+      else speakFrom(tk);
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }
+        if (store && dl.state !== "none") {
+          store.get(i + 1).then(function (b) {
+            if (tok !== st.playTok) return;
+            if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+            else startAudio(u, tok);
+          }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false; st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll(); audio.removeAttribute("data-src"); freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);
+      else st.auto = false;
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () { if (st.mode === "mp3" && playVoice()) return; setIcon(false); st.auto = false; });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>

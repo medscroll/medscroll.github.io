@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="teal">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>STUDIA — Cytologie</title>
+<style>
+[data-theme="bleu"]   { --p1:#0d2b4f; --p2:#1565c0; --p3:#07172e; --p4:#12437a; --p5:#5b8fd0; --bg:#e8f0fb; --bg2:#cfdff5; --bd:#a9c3e8; --soft:#dde8f7; --btn:#2a67b0; }
+[data-theme="vert"]   { --p1:#14442e; --p2:#2e7d32; --p3:#0b2b1a; --p4:#1f5c3a; --p5:#4f9a6b; --bg:#e8f5ec; --bg2:#c8e6d2; --bd:#a5cdb2; --soft:#dcefe2; --btn:#2f7a4f; }
+[data-theme="violet"] { --p1:#2d1b4e; --p2:#6a1b9a; --p3:#1a0f2e; --p4:#4a148c; --p5:#9c6fd0; --bg:#f1e9fb; --bg2:#dccbf2; --bd:#c4a8e6; --soft:#e8ddf6; --btn:#7e3fb2; }
+[data-theme="rouge"]  { --p1:#4a1010; --p2:#b71c1c; --p3:#2b0a0a; --p4:#8e1b1b; --p5:#d9706a; --bg:#fbeaea; --bg2:#f3cdcb; --bd:#e8a9a5; --soft:#f8dede; --btn:#a62a2a; }
+[data-theme="orange"] { --p1:#4e2a0c; --p2:#ef6c00; --p3:#2e1604; --p4:#b34a00; --p5:#f0a15a; --bg:#fff1e0; --bg2:#fbdcb8; --bd:#f3c08a; --soft:#fdebd6; --btn:#c9650a; }
+[data-theme="teal"]   { --p1:#0b3a3a; --p2:#00796b; --p3:#062626; --p4:#00574b; --p5:#4db6ac; --bg:#e0f2f1; --bg2:#b2dfdb; --bd:#80cbc4; --soft:#d5ecea; --btn:#26897d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(160deg,var(--p1) 0%,var(--p2) 50%,var(--p3) 100%); display:flex; justify-content:center; align-items:center; padding:8px; }
+.container { width:100%; max-width:1400px; background:#fefdf8; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; height:100%; max-height:100vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.progress-bar { height:4px; background:var(--bg2); flex-shrink:0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--p5),var(--p4)); width:0%; transition:width 0.3s; }
+.header { padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-shrink:0; }
+.header h1 { color:var(--p4); font-size:1rem; font-weight:600; }
+.header-right { display:flex; gap:6px; align-items:center; }
+.search-box { display:flex; background:white; border-radius:20px; padding:2px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.search-box input { border:none; padding:6px 10px; border-radius:20px; outline:none; width:130px; font-size:0.8rem; }
+.search-box button { background:none; border:none; cursor:pointer; padding:4px 8px; font-size:0.85rem; color:var(--p2); }
+.badge { background:var(--p5); color:white; padding:4px 10px; border-radius:20px; font-weight:bold; font-size:0.75rem; }
+.search-nav { display:none; gap:4px; background:var(--bg2); padding:2px 8px; border-radius:20px; align-items:center; font-size:0.75rem; }
+.search-nav button { background:none; border:none; cursor:pointer; font-size:0.9rem; color:var(--p4); padding:2px 4px; }
+.content { padding:28px 32px; flex:1; overflow-y:auto; background:#fff; scroll-behavior:smooth; line-height:1.85; }
+.slide { display:none; }
+.slide.active { display:block; animation:fadeSlide 0.35s ease; }
+@keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-title { color:var(--p1); font-size:1.5rem; font-weight:700; padding-bottom:12px; margin-bottom:20px; border-bottom:2px solid var(--p5); }
+.slide-content { color:var(--p3); font-size:1rem; }
+.empty-state { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:60vh; padding:40px 20px; gap:18px; }
+.empty-state .icon { width:72px; height:72px; border-radius:50%; background:var(--bg); border:2px solid var(--bd); display:flex; align-items:center; justify-content:center; color:var(--p2); font-size:2rem; font-weight:300; }
+.empty-state h2 { color:var(--p1); font-size:1.4rem; font-weight:700; margin:0; }
+.empty-state p { color:#666; font-size:0.95rem; max-width:520px; line-height:1.7; }
+.empty-state .tag { display:inline-block; padding:6px 14px; background:var(--bg); color:var(--p4); border:1px solid var(--bd); border-radius:20px; font-size:0.8rem; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+.bloc { padding:18px 22px; border-radius:12px; margin:22px 0; line-height:1.85; }
+.bloc-label { font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; opacity:0.7; }
+.cas { background:#fff8e1; border-left:4px solid #ff8f00; }
+.cas .bloc-label { color:#e65100; }
+.theorie { background:var(--bg); border-left:4px solid var(--p5); }
+.theorie .bloc-label { color:var(--p4); }
+.exemple { background:#fce4ec; border-left:4px solid #c62828; }
+.exemple .bloc-label { color:#b71c1c; }
+.resume { background:#e1f5fe; border:2px solid #0277bd; }
+.resume .bloc-label { color:#01579b; }
+.sources { background:#f5f5f5; padding:12px 16px; border-radius:10px; margin-top:26px; font-size:0.82rem; color:#666; border-left:3px solid #999; line-height:1.6; }
+.bloc ul, .bloc ol { margin-left:22px; margin-top:8px; }
+.bloc li { margin-bottom:8px; }
+.bloc strong { color:var(--p1); }
+.quiz-container { padding:22px; background:var(--bg); border-radius:16px; }
+.quiz-question { background:white; border-radius:10px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.quiz-question p { font-weight:600; margin-bottom:10px; color:var(--p1); }
+.quiz-question label { display:block; padding:8px 10px; margin:4px 0; border-radius:6px; cursor:pointer; transition:background 0.2s; }
+.quiz-question label:hover { background:#f5f5f5; }
+.quiz-question input { margin-right:8px; }
+.quiz-btn-submit { background:var(--btn); color:white; border:none; padding:12px 24px; border-radius:30px; font-size:1rem; cursor:pointer; font-weight:600; margin-top:14px; }
+.quiz-result { margin-top:16px; font-weight:600; }
+.controls { padding:8px 16px; background:#fafafa; border-top:1px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0; }
+.nav-btn { background:white; color:var(--p4); border:1px solid #ccc; padding:8px 14px; border-radius:8px; font-size:0.82rem; cursor:pointer; font-weight:500; }
+.nav-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.counter { font-size:0.78rem; color:#666; }
+.content::-webkit-scrollbar { width:6px; }
+.content::-webkit-scrollbar-track { background:var(--soft); }
+.content::-webkit-scrollbar-thumb { background:var(--p5); border-radius:3px; }
+@media (max-width:600px) { body { padding:0; } .container { border-radius:0; max-height:100vh; } .content { padding:20px 18px; } .slide-title { font-size:1.25rem; } .search-box input { width:90px; } .header h1 { font-size:0.85rem; } }
+.flow{margin:16px 0}.step{border:2px solid var(--p5);background:var(--bg);border-radius:12px;padding:10px 14px;text-align:center}.arw{text-align:center;color:var(--p2);font-weight:700;line-height:1.4}
+.tw{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.5}th,td{border:1px solid var(--bd);padding:8px;text-align:left;vertical-align:top}th{background:var(--bg2);color:var(--p1)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:16px 0}.card{border:1px solid var(--bd);border-top:5px solid var(--p2);border-radius:10px;padding:10px 12px;line-height:1.55}.card b{display:block;color:var(--p1)}
+figure{margin:16px 0;text-align:center}figure svg{max-width:520px}figcaption{font-size:.82rem;color:#555}h3{color:var(--p4);margin:22px 0 6px;font-size:1.1rem}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="header">
+<h1 id="pageTitle">STUDIA</h1>
+<div class="header-right">
+<div class="search-box">
+<input id="searchInput" placeholder="Rechercher" type="text"/>
+<button id="searchBtn">⌕</button>
+</div>
+<div class="search-nav" id="searchNav">
+<button id="prevResultBtn">‹</button>
+<span id="resultCounter">0/0</span>
+<button id="nextResultBtn">›</button>
+</div>
+<span class="badge" id="slideCounter">0/0</span>
+</div>
+</div>
+<div class="content" id="content"></div>
+<div class="controls">
+<button class="nav-btn" id="prevBtn">← Précédent</button>
+<span class="counter" id="counter">—</span>
+<button class="nav-btn" id="nextBtn">Suivant →</button>
+</div>
+</div>
+<script>
+const COURSE_TITLE = "Cytologie";
+const slides = [
+{title: "Bienvenue en cytologie", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un patient a une plaie qui cicatrise mal, un autre une infection qui résiste aux antibiotiques. Dans les deux cas, l’explication se trouve à l’échelle de la <strong>cellule</strong>.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>La <strong>cytologie</strong> (biologie cellulaire) étudie les cellules et leurs organites, leurs processus vitaux (métabolisme, reproduction, communication, homéostasie) et leur mort.</p><p>La <strong>cellule</strong> est l’unité structurale et fonctionnelle de tout être vivant : un cytoplasme entouré d’une membrane, capable de contrôler ses échanges, de produire et transformer l’énergie, de croître et de se multiplier.</p></div><div class="cards"><div class="card"><b>Apoptose</b><span>Mort programmée génétiquement.</span></div><div class="card"><b>Nécrose</b><span>Mort due à une agression.</span></div></div><h3>Le parcours</h3><div class="flow"><div class="step">1. Histoire, tailles, composition</div><div class="arw">↓</div><div class="step">2. Membrane, matrice, échanges, signaux</div><div class="arw">↓</div><div class="step">3. La cellule eucaryote et ses organites</div><div class="arw">↓</div><div class="step">4. La cellule procaryote</div><div class="arw">↓</div><div class="step">5. Les virus</div><div class="arw">↓</div><div class="step">6. Les techniques d’étude</div></div>`},
+{title: "Comment on a découvert la cellule", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Avant le microscope, personne ne pouvait croire qu’un être invisible puisse rendre malade.</p></div><div class="flow"><div class="step"><b>1665 · Robert Hooke</b> observe du liège et nomme « cellula » les petites loges (des cellules mortes, vides).</div><div class="arw">↓</div><div class="step"><b>1670-1680 · Antoni van Leeuwenhoek</b>, drapier à Delft, voit des « animalcules » vivants (bactéries, protozoaires) avec une loupe grossissant environ 300 fois.</div><div class="arw">↓</div><div class="step"><b>1831-1833 · Robert Brown</b> décrit le noyau (« nucleus ») chez les végétaux.</div><div class="arw">↓</div><div class="step"><b>1838-1839 · Schleiden et Schwann</b> formulent la théorie cellulaire.</div><div class="arw">↓</div><div class="step"><b>1855 · Rudolf Virchow</b> : toute cellule provient d’une cellule.</div><div class="arw">↓</div><div class="step"><b>1879-1882 · Walther Flemming</b> décrit la chromatine et la mitose.</div></div><div class="bloc theorie"><div class="bloc-label">La théorie cellulaire</div><ul><li>Tout être vivant est fait d’une ou plusieurs cellules.</li><li>La cellule est l’unité de base de la structure et du fonctionnement.</li><li>Toute cellule vient d’une cellule préexistante.</li><li>Elle contient l’information héréditaire et la transmet.</li></ul></div><div class="bloc exemple"><div class="bloc-label">Attention examen</div><p>Hooke a <strong>nommé</strong> la cellule ; Leeuwenhoek a vu des cellules <strong>vivantes</strong>.</p></div>`},
+{title: "Origine, les trois domaines et les tailles", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une bactérie intestinale et votre entérocyte se touchent. Qu’ont-ils en commun ? Qu’est-ce qui les sépare ?</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Les êtres cellulaires descendent d’un ancêtre commun, <strong>LUCA</strong>. La génération spontanée est donc rejetée.</p></div><div class="tw"><table><tr><th>Domaine</th><th>Type</th><th>Noyau</th></tr><tr><td>Bactéries</td><td>procaryote</td><td>non</td></tr><tr><td>Archées</td><td>procaryote</td><td>non</td></tr><tr><td>Eucaryotes (protistes, végétaux, champignons, animaux)</td><td>eucaryote</td><td>oui</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">L’endosymbiose</div><p><strong>Endosymbiose</strong> : la mitochondrie dérive d’une protéobactérie aérobie, le chloroplaste d’une cyanobactérie. C’est pourquoi ces deux organites ont leur propre ADN.</p></div><div class="tw"><table><tr><th>Unité</th><th>Valeur</th></tr><tr><td>1 µm</td><td>1/1000 de mm</td></tr><tr><td>1 nm</td><td>1/1000 de µm</td></tr></table></div><div class="tw"><table><tr><th>Objet</th><th>Taille habituelle</th></tr><tr><td>Virus</td><td>15 à 300 nm (les géants dépassent)</td></tr><tr><td>Bactérie</td><td>environ 1 µm</td></tr><tr><td>Cellule animale</td><td>10 à 100 µm</td></tr><tr><td>Cellule végétale</td><td>50 à 250 µm</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>LUCA est le dernier ancêtre <strong>commun</strong>, pas forcément la première cellule. Les premières traces de vie ont environ 3,5 à 3,8 milliards d’années (la Terre n’en a que 4,5). La plupart des cellules végétales ne sont pas visibles à l’œil nu.</p></div>`},
+{title: "Les constituants de toute cellule", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une goutte de sang, un frottis de gorge : avant de nommer la cellule, cherchez ses constituants.</p></div><div class="cards"><div class="card"><b>Membrane plasmique</b><span>Délimite, filtre, reçoit les signaux, maintient un potentiel.</span></div><div class="card"><b>Cytoplasme</b><span>Le cytosol (solution aqueuse) et les organites qui y baignent.</span></div><div class="card"><b>Matériel génétique</b><span>ADN ; l’ARN sert surtout à fabriquer les protéines.</span></div><div class="card"><b>Ribosomes</b><span>Deux sous-unités, protéines + ARN. Ils synthétisent les protéines. Présents chez tous.</span></div></div><div class="flow"><div class="step"><b>ADN</b></div><div class="arw">↓</div><div class="step">transcription</div><div class="arw">↓</div><div class="step"><b>ARN messager</b> (avec ARNt et ARNr)</div><div class="arw">↓</div><div class="step">traduction par le ribosome</div><div class="arw">↓</div><div class="step"><b>Protéine</b></div></div><div class="tw"><table><tr><th></th><th>Procaryote</th><th>Eucaryote</th></tr><tr><td>ADN</td><td>un chromosome circulaire en général, dans le nucléoïde</td><td>plusieurs chromosomes linéaires dans le noyau</td></tr><tr><td>Organites à membrane</td><td>en principe absents</td><td>présents</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">Chiffres à connaître</div><p>Génome nucléaire humain : <strong>46 chromosomes</strong> (22 paires d’autosomes et 1 paire sexuelle).</p><p>Génome mitochondrial : un ADN circulaire de <strong>37 gènes</strong> = 13 protéines + 2 ARNr (12S et 16S) + 22 ARNt.</p><p><strong>Transfection</strong> : introduction d’ADN étranger dans une cellule. <strong>Transduction</strong> : transfert de gènes par un virus.</p></div><div class="bloc exemple"><div class="bloc-label">Attention examen</div><p>Le <strong>globule rouge mûr</strong> humain n’a ni noyau ni organites : plus de place pour l’hémoglobine.</p></div>`},
+{title: "La membrane plasmique : sa structure", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>On met des globules rouges dans un détergent : ils disparaissent. Le détergent a dissous les lipides de leur membrane.</p></div><figure><svg viewBox="0 0 340 150" width="100%" role="img" aria-label="Bicouche lipidique"><g fill="#1565c0" stroke="#1565c0" stroke-width="2"><circle cx="18" cy="40" r="8"/><path d="M15 48v22M21 48v22"/><circle cx="18" cy="102" r="8"/><path d="M15 72v22M21 72v22"/><circle cx="38" cy="40" r="8"/><path d="M35 48v22M41 48v22"/><circle cx="38" cy="102" r="8"/><path d="M35 72v22M41 72v22"/><circle cx="58" cy="40" r="8"/><path d="M55 48v22M61 48v22"/><circle cx="58" cy="102" r="8"/><path d="M55 72v22M61 72v22"/><circle cx="78" cy="40" r="8"/><path d="M75 48v22M81 48v22"/><circle cx="78" cy="102" r="8"/><path d="M75 72v22M81 72v22"/><circle cx="98" cy="40" r="8"/><path d="M95 48v22M101 48v22"/><circle cx="98" cy="102" r="8"/><path d="M95 72v22M101 72v22"/><circle cx="118" cy="40" r="8"/><path d="M115 48v22M121 48v22"/><circle cx="118" cy="102" r="8"/><path d="M115 72v22M121 72v22"/><circle cx="138" cy="40" r="8"/><path d="M135 48v22M141 48v22"/><circle cx="138" cy="102" r="8"/><path d="M135 72v22M141 72v22"/><circle cx="218" cy="40" r="8"/><path d="M215 48v22M221 48v22"/><circle cx="218" cy="102" r="8"/><path d="M215 72v22M221 72v22"/><circle cx="238" cy="40" r="8"/><path d="M235 48v22M241 48v22"/><circle cx="238" cy="102" r="8"/><path d="M235 72v22M241 72v22"/><circle cx="258" cy="40" r="8"/><path d="M255 48v22M261 48v22"/><circle cx="258" cy="102" r="8"/><path d="M255 72v22M261 72v22"/><circle cx="278" cy="40" r="8"/><path d="M275 48v22M281 48v22"/><circle cx="278" cy="102" r="8"/><path d="M275 72v22M281 72v22"/><circle cx="298" cy="40" r="8"/><path d="M295 48v22M301 48v22"/><circle cx="298" cy="102" r="8"/><path d="M295 72v22M301 72v22"/><circle cx="318" cy="40" r="8"/><path d="M315 48v22M321 48v22"/><circle cx="318" cy="102" r="8"/><path d="M315 72v22M321 72v22"/><circle cx="338" cy="40" r="8"/><path d="M335 48v22M341 48v22"/><circle cx="338" cy="102" r="8"/><path d="M335 72v22M341 72v22"/></g><rect x="152" y="26" width="46" height="90" rx="20" fill="#ef6c00"/><path d="M38 32V14M38 14l-8-8M38 14l8-8" stroke="#2e7d32" stroke-width="3" fill="none"/><g font-size="11" fill="#222"><text x="58" y="14">glucides : dehors seulement</text><text x="208" y="138">cytoplasme</text><text x="140" y="132">protéine</text></g></svg><figcaption>Têtes hydrophiles vers l’eau, queues hydrophobes à l’intérieur.</figcaption></figure><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Une <strong>bicouche de phospholipides</strong> amphiphiles (tête hydrophile, deux queues hydrophobes) où s’insèrent protéines et sucres. Épaisseur d’environ 8 nm.</p><p>En microscopie électronique : <strong>trois feuillets</strong>, sombre (2,5 nm), clair (3 nm), sombre (2,5 nm).</p><p>Chez certaines archées : monocouche d’étherlipides.</p></div><div class="tw"><table><tr><th>Constituant (poids sec)</th><th>Proportion indicative</th></tr><tr><td>Protéines</td><td>52 %</td></tr><tr><td>Lipides</td><td>40 %</td></tr><tr><td>Glucides</td><td>8 %</td></tr></table></div><p>En nombre : environ 50 molécules de lipides pour 1 protéine. Les proportions varient d’une membrane à l’autre.</p><div class="bloc exemple"><div class="bloc-label">Attention examen</div><p><strong>Plasmalemme</strong> = membrane de la cellule. <strong>Endomembranes</strong> = membranes des organites. La paroi n’est pas la membrane.</p></div>`},
+{title: "Lipides, protéines et sucres de la membrane", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Avant une transfusion, on vérifie le groupe sanguin. Ce groupe est porté par des sucres à la surface des globules rouges.</p></div><h3>Les lipides</h3><div class="tw"><table><tr><th>Famille</th><th>Composition ou rôle</th></tr><tr><td>Glycérophospholipides</td><td>glycérol + 2 acides gras + phosphate + alcool ou acide aminé (choline, éthanolamine, inositol, sérine)</td></tr><tr><td>Sphingophospholipides</td><td>sphingosine + acide gras + phosphate + alcool (ex. sphingomyéline)</td></tr><tr><td>Glycolipides</td><td>glycéro- ou sphingoglycolipides ; participent aux groupes sanguins</td></tr><tr><td>Cholestérol</td><td>cellules animales ; règle la fluidité ; absent des végétaux et de la plupart des bactéries</td></tr></table></div><h3>Les protéines</h3><div class="tw"><table><tr><th>Type</th><th>Position</th><th>Comment la détacher</th></tr><tr><td>Extrinsèque (périphérique)</td><td>à la surface, liaisons faibles</td><td>changer le pH ou la force ionique</td></tr><tr><td>Ancrée par un lipide</td><td>GPI : face externe ; acide palmitique ou myristique : face interne</td><td>rupture de l’ancre</td></tr><tr><td>Transmembranaire</td><td>traverse la bicouche par des hélices α à acides aminés apolaires</td><td>détergent</td></tr></table></div><p>Rôles : récepteurs, transporteurs, adhérence, enzymes, messagers.</p><h3>Les sucres</h3><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Toujours liés à des protéines (glycoprotéines, protéoglycanes) ou à des lipides, sur la <strong>face externe</strong> : ils forment le <strong>glycocalyx</strong>. Dans un organite, ils sont tournés vers la lumière.</p><p>Un protéoglycane porte de longues chaînes répétées de glycosaminoglycanes (jusqu’à 90 % de sa masse).</p></div>`},
+{title: "Asymétrie, fluidité, auto-assemblage", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une cellule qui meurt par apoptose expose à l’extérieur un lipide normalement caché à l’intérieur : la phosphatidylsérine. C’est le signal « éliminez-moi ».</p></div><div class="tw"><table><tr><th>Feuillet</th><th>Lipides dominants</th></tr><tr><td>Externe</td><td>phosphatidylcholine, sphingomyéline, glycolipides</td></tr><tr><td>Interne</td><td>phosphatidylsérine, phosphatidyléthanolamine, phosphatidylinositol</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Seule la <strong>phosphatidylsérine</strong> (et le phosphatidylinositol) est chargée négativement ici. La phosphatidylcholine, la sphingomyéline et la phosphatidyléthanolamine sont globalement <strong>neutres</strong> (zwitterions).</p></div><div class="bloc theorie"><div class="bloc-label">La fluidité</div><p>Les lipides tournent, diffusent latéralement et, rarement, changent de feuillet (<strong>flip-flop</strong>).</p></div><div class="tw"><table><tr><th>La membrane est PLUS fluide si…</th><th>La membrane est MOINS fluide si…</th></tr><tr><td>température élevée</td><td>température basse</td></tr><tr><td>acides gras courts</td><td>acides gras longs</td></tr><tr><td>acides gras insaturés</td><td>acides gras saturés</td></tr><tr><td></td><td>beaucoup de cholestérol à température du corps, beaucoup de protéines</td></tr></table></div><div class="cards"><div class="card"><b>Monocouche</b><span>Têtes vers l’eau, queues hors de l’eau.</span></div><div class="card"><b>Micelle</b><span>Petite sphère, queues au centre.</span></div><div class="card"><b>Liposome</b><span>Vésicule à bicouche ; sert à transporter des médicaments.</span></div></div>`},
+{title: "Spécialisations de la membrane", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Dans la maladie cœliaque, les villosités et microvillosités de l’intestin sont abîmées : le patient absorbe mal et maigrit.</p></div><div class="tw"><table><tr><th>Spécialisation</th><th>Où</th><th>À quoi elle sert</th></tr><tr><td>Bordure en brosse (microvillosités serrées)</td><td>pôle apical : entérocytes, tubules rénaux</td><td>agrandir la surface d’absorption</td></tr><tr><td>Microvillosités isolées</td><td>leucocytes (diapédèse)</td><td>contact et déplacement</td></tr><tr><td>Replis basaux (invaginations)</td><td>pôle basal d’épithéliums</td><td>échanges d’eau et de minéraux</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Une microvillosité contient un faisceau de <strong>microfilaments d’actine</strong> parallèles à son axe, unis par la <strong>villine</strong> et la <strong>fimbrine</strong>, accrochés à la membrane par des <strong>myosines</strong>. À la base : filaments intermédiaires perpendiculaires.</p></div><div class="bloc exemple"><div class="bloc-label">Attention examen</div><p>Microvillosité = actine. Cil et flagelle eucaryotes = microtubules.</p></div>`},
+{title: "La matrice extracellulaire", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une cicatrice se forme : des fibroblastes reconstruisent d’abord ce qui entoure les cellules.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Ensemble de grosses molécules situées <strong>hors</strong> des cellules qui les fabriquent (fibroblastes, chondrocytes, ostéoblastes). Elle soutient, colle, guide les déplacements et transmet des signaux.</p></div><div class="cards"><div class="card"><b>Collagène</b><span>Protéine la plus abondante du corps (environ un quart des protéines). Résiste à la traction, ne s’étire pas.</span></div><div class="card"><b>Élastine</b><span>S’étire (jusqu’à environ 1,5 fois) puis revient.</span></div><div class="card"><b>Glycosaminoglycanes et protéoglycanes</b><span>Gel hydraté. Acide hyaluronique (non sulfaté) ; chondroïtine, dermatane, kératane, héparane sulfates.</span></div><div class="card"><b>Glycoprotéines d’adhérence</b><span>Fibronectine et laminine.</span></div><div class="card"><b>Facteurs de croissance</b><span>Ex. FGF : migration et multiplication.</span></div></div><div class="tw"><table><tr><th>Matrice spécialisée</th><th>Signature</th></tr><tr><td>Cartilage</td><td>collagène II, beaucoup de protéoglycanes</td></tr><tr><td>Os</td><td>collagène I, phosphate de calcium (hydroxyapatite)</td></tr><tr><td>Lame basale</td><td>collagène IV en réseau, laminine</td></tr></table></div><div class="flow"><div class="step">Matrice (fibronectine, laminine)</div><div class="arw">↓</div><div class="step"><b>Intégrines</b> (dimères transmembranaires)</div><div class="arw">↓</div><div class="step">Actine du cytosquelette et voies Akt / MAPK</div><div class="arw">↓</div><div class="step">Survie, prolifération, différenciation, migration</div></div>`},
+{title: "Fibronectine, laminine et clinique", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Femme enceinte à 30 semaines avec des contractions : on recherche la <strong>fibronectine fœtale</strong> dans les sécrétions vaginales.</p></div><div class="bloc theorie"><div class="bloc-label">Fibronectine</div><ul><li>Glycoprotéine présente dans de nombreux tissus ; gène FN1, chromosome 2.</li><li>Guide la migration des cellules chez l’embryon (gastrulation).</li><li>Participe à la coagulation en se liant à la fibrine.</li><li>Les cellules métastatiques en retiennent peu à leur surface.</li></ul></div><div class="bloc exemple"><div class="bloc-label">Interprétation</div><p>Fibronectine fœtale normale jusqu’à 22 semaines, puis absente jusqu’à la fin de grossesse. Présente après 22 à 24 semaines : risque d’accouchement prématuré.</p></div><div class="bloc theorie"><div class="bloc-label">Laminine</div><p>Principale protéine non collagénique de la <strong>lame basale</strong>. Elle guide les axones et les migrations et participe aux <strong>hémidesmosomes</strong>.</p></div><div class="tw"><table><tr><th>Anomalie</th><th>Conséquence</th></tr><tr><td>chaîne α2 de la laminine</td><td>dystrophie musculaire congénitale, myélinisation défectueuse des nerfs périphériques</td></tr><tr><td>chaînes α3, β3, γ2</td><td>épidermolyse bulleuse jonctionnelle (bulles de la peau et des muqueuses)</td></tr></table></div>`},
+{title: "Échanges passifs : sans énergie de la cellule", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Perfuser de l’eau pure à un patient ferait éclater ses globules rouges. On perfuse du NaCl à 0,9 %, isotonique.</p></div><div class="cards"><div class="card"><b>Diffusion simple</b><span>Directement à travers la bicouche, du plus concentré vers le moins concentré. Ex. O₂, CO₂.</span></div><div class="card"><b>Diffusion facilitée</b><span>Par un canal ou un transporteur, toujours dans le sens du gradient. Ex. glucose par les GLUT.</span></div><div class="card"><b>Osmose</b><span>Diffusion de l’EAU vers le milieu le plus riche en solutés.</span></div><div class="card"><b>Filtration</b><span>Une pression pousse les petites molécules, les grosses restent. Ex. capillaires.</span></div></div><div class="tw"><table><tr><th>Milieu extérieur</th><th>Mouvement d’eau</th><th>Globule rouge</th></tr><tr><td>Hypotonique</td><td>entre</td><td>gonfle, hémolyse</td></tr><tr><td>Isotonique</td><td>équilibre</td><td>forme normale</td></tr><tr><td>Hypertonique</td><td>sort</td><td>se ratatine</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>L’osmose n’est pas un autre nom de la diffusion simple : elle concerne <strong>l’eau</strong>. La diffusion facilitée n’est pas un co-transport : le co-transport dépend d’un autre gradient entretenu par de l’ATP (transport actif secondaire).</p></div>`},
+{title: "Transport actif", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>La cellule garde beaucoup de potassium dedans et beaucoup de sodium dehors, malgré les fuites. Cela coûte de l’énergie en permanence.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Déplacement <strong>contre le gradient</strong>, avec dépense d’énergie. Le modèle : les pompes, qui hydrolysent l’ATP en ADP. Les grosses molécules passent par des vésicules (endocytose, exocytose), elles aussi consommatrices d’énergie.</p></div><div class="flow"><div class="step">Pompe Na⁺/K⁺ : 3 Na⁺ fixés à l’intérieur</div><div class="arw">↓</div><div class="step">ATP → ADP : la pompe change de forme</div><div class="arw">↓</div><div class="step">3 Na⁺ sortent</div><div class="arw">↓</div><div class="step">2 K⁺ se fixent dehors</div><div class="arw">↓</div><div class="step">2 K⁺ entrent</div></div><div class="tw"><table><tr><th></th><th>Passif</th><th>Actif</th></tr><tr><td>Énergie cellulaire</td><td>non</td><td>oui</td></tr><tr><td>Sens</td><td>selon le gradient</td><td>contre le gradient possible</td></tr></table></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Moyen mnémotechnique : « 3 sortent, 2 entrent » ; le sodium sort.</p></div>`},
+{title: "La communication entre cellules", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Après un repas, le pancréas libère de l’insuline ; muscles et graisse répondent, loin de là.</p></div><div class="tw"><table><tr><th>Mode</th><th>Portée</th><th>Exemple</th></tr><tr><td>Jonctions communicantes (gap)</td><td>cytoplasmes voisins reliés</td><td>muscle cardiaque</td></tr><tr><td>Autocrine</td><td>la cellule elle-même</td><td>facteurs de croissance</td></tr><tr><td>Paracrine</td><td>cellules voisines</td><td>histamine, prostaglandines</td></tr><tr><td>Synaptique</td><td>neurone vers cellule cible</td><td>acétylcholine, noradrénaline, enképhaline, GABA</td></tr><tr><td>Endocrine</td><td>à distance par le sang</td><td>insuline, FSH, LH, cortisol</td></tr></table></div><div class="flow"><div class="step">La cellule signal produit la molécule</div><div class="arw">↓</div><div class="step">Sécrétion et transport</div><div class="arw">↓</div><div class="step">Fixation sur un <b>récepteur spécifique</b></div><div class="arw">↓</div><div class="step">Signalisation intracellulaire</div><div class="arw">↓</div><div class="step">Réponse</div></div><div class="tw"><table><tr><th>Messager</th><th>Traverse la membrane ?</th><th>Récepteur</th></tr><tr><td>Hydrosoluble (insuline)</td><td>non</td><td>membranaire</td></tr><tr><td>Hydrophobe (stéroïdes, hormones thyroïdiennes), porté dans le sang</td><td>oui (les thyroïdiennes surtout par transporteurs)</td><td>intracellulaire ou nucléaire</td></tr><tr><td>NO (gaz)</td><td>oui</td><td>intracellulaire</td></tr></table></div><div class="cards"><div class="card"><b>Agoniste</b><span>Imite le messager. Ex. isoprotérénol pour l’adrénaline.</span></div><div class="card"><b>Antagoniste</b><span>Occupe le récepteur et bloque. Ex. propranolol.</span></div></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Liaison spécifique, de haute affinité, <strong>saturable</strong>. Une même molécule peut provoquer des réponses différentes selon le récepteur et la machinerie de la cellule.</p></div>`},
+{title: "Des cellules spécialisées : nerf, cœur, poumon", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Environ 300 types cellulaires chez l’être humain : la forme suit la fonction.</p></div><h3>Tissu nerveux</h3><div class="tw"><table><tr><th>Cellule</th><th>Fonction</th></tr><tr><td>Neurone</td><td>traite et conduit l’information</td></tr><tr><td>Astrocyte</td><td>soutien et métabolisme</td></tr><tr><td>Oligodendrocyte</td><td>myéline du système nerveux central</td></tr><tr><td>Cellule de Schwann</td><td>myéline du système nerveux périphérique</td></tr><tr><td>Microglie</td><td>défense immunitaire</td></tr></table></div><h3>Cœur</h3><p>Trois tuniques : endocarde (dedans), myocarde (muscle), épicarde (dehors).</p><div class="tw"><table><tr><th>Cellule cardiaque</th><th>Caractère</th></tr><tr><td>Contractile</td><td>striée, ramifiée, disques intercalaires et jonctions gap : un syncytium fonctionnel</td></tr><tr><td>Nodale (nœud sinusal, nœud auriculo-ventriculaire, fibres de Purkinje)</td><td>peu contractile ; produit et conduit le rythme</td></tr><tr><td>Endocrine (oreillettes)</td><td>facteur natriurétique : pression artérielle et volume sanguin</td></tr></table></div><h3>Poumon</h3><p>Les <strong>alvéoles</strong>, au bout des bronchioles, assurent les échanges gazeux avec le sang.</p><div class="bloc exemple"><div class="bloc-label">Attention examen</div><p>Le nœud sinusal est le pacemaker normal.</p></div>`},
+{title: "Des cellules spécialisées : sang et intestin", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un hémogramme compte trois familles de cellules. Chacune répond à une question : transporte-t-on l’oxygène ? se défend-on ? coagule-t-on ?</p></div><div class="tw"><table><tr><th>Élément</th><th>Rôle</th></tr><tr><td>Globule rouge (érythrocyte), précédé du réticulocyte</td><td>transport de l’oxygène</td></tr><tr><td>Leucocytes : neutrophiles, éosinophiles, basophiles, lymphocytes B, T, NK, monocytes</td><td>immunité</td></tr><tr><td>Plaquettes, fragments de mégacaryocytes</td><td>coagulation</td></tr></table></div><div class="tw"><table><tr><th>Cellule intestinale</th><th>Signe</th><th>Rôle</th></tr><tr><td>Entérocyte</td><td>cylindrique, plateau strié</td><td>absorbe ; lipides → réticulum lisse → Golgi → chylomicrons → lymphatiques</td></tr><tr><td>Caliciforme</td><td>noyau repoussé à la base, mucus (PAS, bleu alcian)</td><td>lubrifie et protège</td></tr><tr><td>De Paneth</td><td>au fond des cryptes, grains au pôle apical</td><td>sécrète des peptides antimicrobiens</td></tr></table></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Entérocyte absorbe · caliciforme protège · Paneth défend.</p></div>`},
+{title: "La cellule eucaryote : vue d’ensemble", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Sur une coupe de foie, on voit un noyau dans un cytoplasme. Le microscope électronique révèle une véritable usine compartimentée.</p></div><figure><svg viewBox="0 0 320 200" width="100%" role="img" aria-label="Cellule animale schématique"><ellipse cx="160" cy="100" rx="150" ry="92" fill="#e8f0fb" stroke="#1565c0" stroke-width="4"/><circle cx="150" cy="95" r="36" fill="#b39ddb" stroke="#4a148c" stroke-width="3"/><circle cx="162" cy="84" r="8" fill="#4a148c"/><path d="M196 62q22 10 16 34q-4 22 10 34M207 55q26 14 18 40q-4 20 12 32" fill="none" stroke="#6a1b9a" stroke-width="4"/><ellipse cx="85" cy="62" rx="30" ry="15" fill="#ffcc80" stroke="#e65100" stroke-width="2"/><path d="M62 62l10-8 8 14 10-14 8 12 9-6" fill="none" stroke="#e65100"/><path d="M65 140q22-14 46 0M65 152q22-14 46 0M65 164q22-14 46 0" fill="none" stroke="#2e7d32" stroke-width="4"/><circle cx="215" cy="150" r="17" fill="#ef9a9a" stroke="#b71c1c" stroke-width="2"/><circle cx="262" cy="112" r="12" fill="#80cbc4" stroke="#00574b" stroke-width="2"/><circle cx="150" cy="95" r="10" fill="#fff" stroke="#000"/><text x="150" y="99" font-size="11" text-anchor="middle">1</text><circle cx="235" cy="62" r="10" fill="#fff" stroke="#000"/><text x="235" y="66" font-size="11" text-anchor="middle">2</text><circle cx="92" cy="62" r="10" fill="#fff" stroke="#000"/><text x="92" y="66" font-size="11" text-anchor="middle">3</text><circle cx="88" cy="150" r="10" fill="#fff" stroke="#000"/><text x="88" y="154" font-size="11" text-anchor="middle">4</text><circle cx="215" cy="150" r="10" fill="#fff" stroke="#000"/><text x="215" y="154" font-size="11" text-anchor="middle">5</text><circle cx="262" cy="112" r="10" fill="#fff" stroke="#000"/><text x="262" y="116" font-size="11" text-anchor="middle">6</text></svg><figcaption>1 noyau · 2 réticulum endoplasmique · 3 mitochondrie · 4 appareil de Golgi · 5 lysosome · 6 peroxysome</figcaption></figure><div class="bloc theorie"><div class="bloc-label">La théorie</div><p><strong>Cytoplasme</strong> = tout le contenu entre la membrane et le noyau. <strong>Cytosol (hyaloplasme)</strong> = sa partie liquide. Le suffixe « -cyte » signifie cellule.</p></div><div class="tw"><table><tr><th>Organite</th><th>Membrane</th></tr><tr><td>Noyau, mitochondrie, chloroplaste</td><td>double</td></tr><tr><td>Réticulum, Golgi, lysosome, peroxysome, vacuole</td><td>simple</td></tr><tr><td>Ribosome, centrosome, cytosquelette</td><td>aucune</td></tr></table></div>`},
+{title: "Le noyau", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Sur un frottis, un noyau anormalement gros et irrégulier fait suspecter une cellule cancéreuse.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><ul><li><strong>Enveloppe nucléaire</strong> double, en continuité avec le réticulum endoplasmique.</li><li><strong>Pores nucléaires</strong> : échanges dans les deux sens.</li><li><strong>Chromatine</strong> = ADN + protéines ; elle se condense en <strong>chromosomes</strong> à la division.</li><li><strong>Nucléole</strong> : assemblage des sous-unités ribosomiques.</li></ul></div><div class="flow"><div class="step">Noyau : réplication de l’ADN et transcription</div><div class="arw">↓</div><div class="step">l’ARNm sort par un pore</div><div class="arw">↓</div><div class="step">Cytoplasme : traduction par les ribosomes</div></div><div class="bloc exemple"><div class="bloc-label">Attention examen</div><p>La transcription est dans le noyau, la traduction dans le cytoplasme. Chez la bactérie, les deux ont lieu au même endroit.</p></div>`},
+{title: "Ribosomes, réticulum et Golgi : la chaîne des protéines", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un plasmocyte fabrique des anticorps à la chaîne : son cytoplasme est rempli de réticulum rugueux.</p></div><div class="flow"><div class="step"><b>Ribosome sur le REG</b> : synthèse de la protéine</div><div class="arw">↓</div><div class="step"><b>Réticulum rugueux</b> : repliement, transport</div><div class="arw">↓</div><div class="step">Vésicule</div><div class="arw">↓</div><div class="step"><b>Golgi</b> (face cis → face trans) : glycosylation, phosphorylation, tri</div><div class="arw">↓</div><div class="step">Destination : sécrétion, membrane ou lysosome</div></div><div class="tw"><table><tr><th></th><th>Réticulum rugueux (granulaire)</th><th>Réticulum lisse</th></tr><tr><td>Ribosomes</td><td>oui</td><td>non</td></tr><tr><td>Fonction</td><td>protéines sécrétées, membranaires, des lysosomes</td><td>lipides, stéroïdes, détoxification</td></tr><tr><td>Cellule typique</td><td>plasmocyte, pancréas</td><td>hépatocyte, cellules à stéroïdes</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Les ribosomes <strong>libres</strong> fabriquent surtout des protéines qui restent dans le cytosol ou rejoignent noyau et mitochondries. Le <strong>Golgi</strong> est un empilement de saccules.</p></div>`},
+{title: "Lysosomes, peroxysomes, vacuoles", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un enfant accumule dans ses cellules des molécules non digérées : il lui manque une enzyme lysosomiale. C’est une maladie de surcharge.</p></div><div class="cards"><div class="card"><b>Lysosome</b><span>Hydrolases acides : digère organites usés, aliments, bactéries et virus phagocytés. Cellules animales.</span></div><div class="card"><b>Peroxysome</b><span>Membrane simple. Produit et détruit H₂O₂ (catalase) ; dégrade certains lipides ; détoxifie.</span></div><div class="card"><b>Vacuole</b><span>Stocke eau et déchets ; grande chez les végétaux. Vacuole contractile des amibes : expulse l’eau.</span></div></div><div class="flow"><div class="step">Phagocytose d’une bactérie</div><div class="arw">↓</div><div class="step">Phagosome</div><div class="arw">↓</div><div class="step">Fusion avec un lysosome</div><div class="arw">↓</div><div class="step">Digestion</div></div><div class="bloc exemple"><div class="bloc-label">Attention examen</div><p>Lysosome = digestion par hydrolases. Peroxysome = oxydation et H₂O₂.</p></div>`},
+{title: "La mitochondrie", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Le cyanure bloque la chaîne respiratoire : en quelques minutes, les cellules n’ont plus assez d’ATP, malgré l’oxygène présent.</p></div><div class="tw"><table><tr><th>De l’extérieur vers l’intérieur</th></tr><tr><td>Membrane externe</td></tr><tr><td>Espace intermembranaire</td></tr><tr><td>Membrane interne repliée en <b>crêtes</b> (chaîne respiratoire, ATP synthase)</td></tr><tr><td><b>Matrice</b> (cycle de Krebs, β-oxydation, ADN, ribosomes)</td></tr></table></div><div class="flow"><div class="step">Acides gras et oses</div><div class="arw">↓</div><div class="step">β-oxydation et cycle de Krebs</div><div class="arw">↓</div><div class="step">NADH et FADH₂</div><div class="arw">↓</div><div class="step">Chaîne respiratoire</div><div class="arw">↓</div><div class="step">Phosphorylation oxydative : <b>ATP</b></div></div><div class="bloc resume"><div class="bloc-label">À retenir</div><p>Centrale énergétique ; ADN propre ; se multiplie par division (scissiparité).</p></div>`},
+{title: "Cytosquelette et centrosome", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Certains médicaments anticancéreux (vincristine, taxanes) bloquent les microtubules : les cellules ne peuvent plus se diviser.</p></div><div class="tw"><table><tr><th>Filament</th><th>Protéine</th><th>Rôles</th></tr><tr><td>Microfilaments</td><td>actine</td><td>forme, mouvement, microvillosités, cytodiérèse</td></tr><tr><td>Filaments intermédiaires</td><td>vimentine, desmine, kératines, lamines A, B, C, neurofilaments</td><td>résistance mécanique ; varient selon le tissu</td></tr><tr><td>Microtubules</td><td>tubuline (dimère)</td><td>transport des vésicules, fuseau mitotique, cils et flagelles</td></tr></table></div><p>Ensemble : forme, position des organites, endocytose, transport, division.</p><div class="bloc theorie"><div class="bloc-label">Le centrosome</div><p>Propre aux cellules animales : <strong>2 centrioles perpendiculaires</strong> entourés de matériel péricentriolaire. Chaque centriole = <strong>9 triplets</strong> de microtubules. Principal centre organisateur des microtubules et du fuseau.</p></div><div class="bloc exemple"><div class="bloc-label">Attention examen</div><p>En pathologie, le filament intermédiaire renseigne sur l’origine d’une tumeur : kératine → épithélium ; vimentine → conjonctif ; desmine → muscle.</p></div>`},
+{title: "Cellule animale ou végétale", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Dans l’eau pure, un globule rouge éclate, une cellule d’oignon non. La paroi la retient.</p></div><div class="tw"><table><tr><th>Structure</th><th>Animale</th><th>Végétale</th></tr><tr><td>Paroi pectocellulosique</td><td>non</td><td>oui</td></tr><tr><td>Plastes (chloroplastes)</td><td>non</td><td>oui</td></tr><tr><td>Grande vacuole</td><td>non</td><td>oui</td></tr><tr><td>Centrosome à centrioles</td><td>oui</td><td>non (plantes supérieures)</td></tr><tr><td>Lysosomes</td><td>oui</td><td>rôle assuré surtout par la vacuole</td></tr><tr><td>Communication</td><td>jonctions gap</td><td>plasmodesmes</td></tr></table></div><div class="tw"><table><tr><th>Organisme</th><th>Paroi</th></tr><tr><td>Plantes</td><td>cellulose</td></tr><tr><td>Champignons</td><td>chitine</td></tr><tr><td>Bactéries</td><td>peptidoglycane</td></tr></table></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>La subérine et la lignine rendent la paroi végétale plus imperméable ou rigide.</p></div>`},
+{title: "Cycle cellulaire et divisions", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>La peau se renouvelle, une plaie se ferme : il faut produire des cellules identiques. Les gamètes, eux, doivent avoir moitié moins de chromosomes.</p></div><div class="flow"><div class="step"><b>G1</b> : croissance</div><div class="arw">↓</div><div class="step"><b>S</b> : réplication de l’ADN</div><div class="arw">↓</div><div class="step"><b>G2</b> : préparation</div><div class="arw">↓</div><div class="step"><b>M</b> : mitose ou méiose</div></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>G1 + S + G2 = <strong>interphase</strong>. <strong>G0</strong> : cellule sortie du cycle.</p><p>Caryocinèse = division du noyau ; cytodiérèse = division du cytoplasme.</p></div><div class="tw"><table><tr><th></th><th>Mitose</th><th>Méiose</th></tr><tr><td>Cellules produites</td><td>2</td><td>4</td></tr><tr><td>Chromosomes</td><td>identiques à la mère (2n)</td><td>n (haploïdes)</td></tr><tr><td>Étapes</td><td>1 division</td><td>réductionnelle puis équationnelle</td></tr><tr><td>Rôle</td><td>croissance, réparation</td><td>gamètes, diversité</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Attention examen</div><p>Après la méiose I : 2 cellules à n chromosomes <strong>doubles</strong>. Après la méiose II : 4 cellules à n chromosomes simples.</p></div><div class="bloc theorie"><div class="bloc-label">Vieillissement</div><p>À chaque division, les <strong>télomères</strong> raccourcissent ; trop courts, la cellule devient sénescente. Protistes : division binaire, bourgeonnement ou division multiple.</p></div>`},
+{title: "La cellule procaryote", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un antibiotique tue la bactérie sans détruire vos cellules : il vise ce que vous n’avez pas, comme la paroi ou le ribosome bactérien.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Unicellulaire, <strong>sans noyau</strong> ni organites à membrane. ADN double brin, circulaire en général, libre dans le <strong>nucléoïde</strong>.</p></div><div class="cards"><div class="card"><b>Membrane</b><span>Bicouche, sans cholestérol ; échanges, métabolisme, signaux.</span></div><div class="card"><b>Cytosol</b><span>Siège de la plupart des réactions.</span></div><div class="card"><b>Ribosomes 70S</b><span>Différents des 80S eucaryotes ; groupés en polysomes.</span></div><div class="card"><b>Plasmides</b><span>Petits ADN autonomes : résistance, virulence, métabolisme.</span></div><div class="card"><b>Mésosomes</b><span>Replis de membrane, sans doute des artefacts de préparation.</span></div><div class="card"><b>Inclusions</b><span>Réserves (glycogène, lipides, phosphate, soufre), vacuoles à gaz.</span></div></div><div class="bloc exemple"><div class="bloc-label">Exceptions</div><p>Exceptions : certaines bactéries ont un chromosome linéaire ou deux chromosomes ; <i>Thiomargarita namibiensis</i> est visible à l’œil nu.</p></div>`},
+{title: "Paroi, capsule, flagelles et pili", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Au laboratoire, la coloration de Gram oriente en quelques minutes le choix de l’antibiotique.</p></div><div class="tw"><table><tr><th></th><th>Gram positif</th><th>Gram négatif</th></tr><tr><td>Couleur</td><td>violet</td><td>rose</td></tr><tr><td>Peptidoglycane</td><td>épais (20 à 80 nm), avec acides téichoïques</td><td>mince</td></tr><tr><td>Membrane externe</td><td>non</td><td>oui, avec porines et LPS</td></tr><tr><td>Espace périplasmique</td><td>peu marqué</td><td>net</td></tr></table></div><p>La paroi donne la forme et empêche l’éclatement. Les mycoplasmes n’en ont pas. La lipoprotéine de Braun attache la membrane externe au peptidoglycane. Le <strong>LPS</strong> est une endotoxine, libérée surtout à la lyse.</p><div class="cards"><div class="card"><b>Capsule</b><span>Souvent polysaccharidique (polypeptidique chez le bacille du charbon). Protège de la phagocytose ; aide à adhérer. Encre de Chine : halo clair (coloration négative).</span></div><div class="card"><b>Flagelle</b><span>Long filament de flagelline : déplacement par rotation.</span></div><div class="card"><b>Pili communs</b><span>Courts, nombreux (100 à 200), en piline : adhérence.</span></div><div class="card"><b>Pili sexuels</b><span>Longs, 1 à 4 : conjugaison.</span></div></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Le flagelle bactérien n’est pas « contractile » : il <strong>tourne</strong>. Les pili sont des appendices protéiques, pas des évaginations de membrane. La capsule n’est pas un polymère de saccharose : c’est un polysaccharide (ou autre).</p></div>`},
+{title: "Reproduction, conjugaison, sporulation", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une bactérie qui se divise toutes les 20 minutes donne en 7 heures plus de 2 millions de descendants. C’est 2²¹.</p></div><div class="flow"><div class="step">Réplication de l’ADN</div><div class="arw">↓</div><div class="step">Allongement de la cellule</div><div class="arw">↓</div><div class="step">Septum au milieu (protéine FtsZ)</div><div class="arw">↓</div><div class="step">2 cellules filles identiques : un clone</div></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p><strong>Scissiparité</strong> (fission binaire) : reproduction asexuée. La vitesse dépend des nutriments, des concurrents, des prédateurs, des phages et des antibiotiques.</p></div><h3>Conjugaison : un transfert de gènes, pas une reproduction</h3><div class="flow"><div class="step">Le pilus reconnaît la receveuse</div><div class="arw">↓</div><div class="step">Un brin du plasmide passe, le donneur reconstitue l’autre</div><div class="arw">↓</div><div class="step">La receveuse synthétise le brin complémentaire</div><div class="arw">↓</div><div class="step">Le plasmide se referme</div></div><div class="bloc exemple"><div class="bloc-label">Pourquoi c’est grave</div><p>C’est ainsi que des résistances aux antibiotiques se répandent vite.</p></div><div class="bloc theorie"><div class="bloc-label">Sporulation</div><p>Certaines Gram positives forment une <strong>endospore</strong> en conditions hostiles : forme dormante, très résistante, qui peut survivre très longtemps.</p></div>`},
+{title: "Les virus", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Contre une grippe, l’antibiotique ne sert à rien : un virus n’a ni paroi, ni ribosomes à viser.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>Parasite <strong>intracellulaire obligatoire</strong>. Hors de la cellule : le <strong>virion</strong> (15 à 300 nm en général), visible au microscope électronique.</p></div><div class="flow"><div class="step"><b>Génome</b> : ADN <u>ou</u> ARN, simple ou double brin, linéaire ou circulaire</div><div class="arw">↓</div><div class="step"><b>Capside</b> : protéines (capsomères) ; avec le génome = nucléocapside</div><div class="arw">↓</div><div class="step"><b>Enveloppe</b> (selon le virus) : membrane prise à la cellule. Sans elle : virus nu</div></div><div class="tw"><table><tr><th>Symétrie</th><th>Exemples</th></tr><tr><td>Icosaédrique (20 faces)</td><td>herpès, hépatite A, hépatite B (nucléocapside)</td></tr><tr><td>Hélicoïdale</td><td>grippe, mosaïque du tabac</td></tr><tr><td>Complexe</td><td>bactériophages (tête + queue)</td></tr></table></div><p>Classification de Lwoff, Horne et Tournier (1962) : nature de l’acide nucléique, symétrie, présence d’une enveloppe.</p><div class="bloc theorie"><div class="bloc-label">Pourquoi il ne se multiplie pas seul</div><p>Il lui manque les matières premières, l’énergie (ATP) et la machinerie enzymatique : il n’a que l’information.</p></div>`},
+{title: "La réplication virale", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Le bouton de fièvre revient toujours au même endroit : le virus herpès reste caché, silencieux, puis se réactive.</p></div><div class="flow"><div class="step">1. Adsorption sur un récepteur</div><div class="arw">↓</div><div class="step">2. Pénétration</div><div class="arw">↓</div><div class="step">3. Décapsidation</div><div class="arw">↓</div><div class="step">4. Réplication du génome</div><div class="arw">↓</div><div class="step">5. Synthèse des protéines virales</div><div class="arw">↓</div><div class="step">6. Assemblage</div><div class="arw">↓</div><div class="step">7. Libération</div></div><div class="tw"><table><tr><th>Cycle lytique</th><th>Cycle lysogénique (certains phages)</th></tr><tr><td>production de virions, la cellule est détruite</td><td>le génome s’intègre (prophage) sans s’exprimer et passe aux cellules filles ; les UV peuvent le réveiller → cycle lytique</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Tous les virus ne détruisent pas la cellule : beaucoup de virus enveloppés sortent par <strong>bourgeonnement</strong>.</p></div>`},
+{title: "Techniques : les microscopes", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Pour voir une bactérie, le microscope optique suffit. Pour voir un virus, il faut l’électronique.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p><strong>Pouvoir de résolution</strong> : plus petite distance entre deux points encore distincts. Plus le chiffre est petit, meilleur il est.</p></div><div class="tw"><table><tr><th>Instrument</th><th>Résolution</th><th>Ce qu’il montre</th></tr><tr><td>Œil</td><td>0,1 mm</td><td>—</td></tr><tr><td>Optique (grossit jusqu’à environ 1500)</td><td>0,2 µm</td><td>cellules, bactéries</td></tr><tr><td>MET : électrons traversent (20 000 à 1 000 000)</td><td>0,2 nm</td><td>ultrastructure interne</td></tr><tr><td>MEB : électrons renvoyés (10 à 500 000)</td><td>moins de 20 nm</td><td>surface en relief</td></tr></table></div><div class="cards"><div class="card"><b>Fond clair</b><span>Cellules fixées et colorées.</span></div><div class="card"><b>Contraste de phase</b><span>Cellules vivantes, sans coloration.</span></div><div class="card"><b>Fluorescence</b><span>Fluorochromes : rhodamine (absorbe le vert, émet rouge), fluorescéine (absorbe le bleu, émet vert). Deux filtres : excitation et émission.</span></div></div><h3>Du bas vers le haut, le microscope optique</h3><p>Statif, source de lumière ou miroir, diaphragme, platine, objectifs sur le barillet, mise au point, oculaire.</p><h3>Le MET</h3><p>Pompes à vide, canon à électrons (filament de tungstène), lentilles magnétiques (condenseur, objectif, intermédiaires), porte-échantillon, écran.</p>`},
+{title: "Techniques : préparer les échantillons", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Une biopsie arrive au laboratoire. Elle ne peut pas être observée telle quelle : trop épaisse, trop transparente.</p></div><div class="flow"><div class="step">1. <b>Fixation</b> : tuer en conservant les structures (formol, alcool, acide acétique)</div><div class="arw">↓</div><div class="step">2. <b>Déshydratation</b> : alcools croissants, puis solvant (xylène, toluène)</div><div class="arw">↓</div><div class="step">3. <b>Inclusion</b> : paraffine (liquide à 60 °C)</div><div class="arw">↓</div><div class="step">4. <b>Coupe</b> au microtome : 2 à 10 µm, puis déparaffinage</div><div class="arw">↓</div><div class="step">5. <b>Coloration</b> : bleu de méthylène, vert de méthyle, rouge Soudan III (lipides)</div></div><div class="tw"><table><tr><th>Étape</th><th>Optique</th><th>Électronique (MET)</th></tr><tr><td>Fixation</td><td>formol</td><td>glutaraldéhyde, tétroxyde d’osmium</td></tr><tr><td>Inclusion</td><td>paraffine</td><td>résine (araldite)</td></tr><tr><td>Coupe</td><td>microtome, 2 à 10 µm</td><td>ultramicrotome, 30 à 50 nm</td></tr><tr><td>Contraste</td><td>colorants</td><td>métaux lourds : acétate d’uranyle, citrate de plomb</td></tr></table></div><h3>Formes et surfaces</h3><div class="cards"><div class="card"><b>Contraste négatif</b><span>Virus, organites isolés ; acide phosphotungstique 2 % : objet clair sur fond sombre.</span></div><div class="card"><b>Cryofracture</b><span>Azote liquide (−196 °C) puis cassure, qui passe au milieu de la bicouche.</span></div><div class="card"><b>Cryodécapage</b><span>Sublimation d’un peu de glace : accentue le relief.</span></div><div class="card"><b>Ombrage</b><span>Métal (or, platine) projeté en oblique, puis carbone ; la matière organique est détruite à l’acide et on observe la réplique.</span></div></div>`},
+{title: "Techniques : suivre les molécules", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Où va un acide aminé après être entré dans une cellule du pancréas ? On le marque et on le suit.</p></div><h3>Autoradiographie</h3><div class="flow"><div class="step">Fournir un précurseur radioactif (ex. leucine marquée au ³H)</div><div class="arw">↓</div><div class="step">Laisser la cellule travailler (chasse de durée variable)</div><div class="arw">↓</div><div class="step">Fixer</div><div class="arw">↓</div><div class="step">Couvrir d’une émulsion au bromure d’argent, à l’obscurité</div><div class="arw">↓</div><div class="step">Grains noirs : position et quantité</div></div><h3>Immunomarquage</h3><p>Un anticorps spécifique, couplé à un fluorochrome, localise son antigène au microscope à fluorescence.</p><h3>Expérience de Frye et Edidin (1970)</h3><div class="flow"><div class="step">Cellule de souris + cellule humaine, fusion par le virus Sendaï : hétérocaryon</div><div class="arw">↓</div><div class="step">Anticorps de deux couleurs contre chaque membrane</div><div class="arw">↓</div><div class="step">Vers 5 min : les deux couleurs occupent chacune une moitié</div><div class="arw">↓</div><div class="step">Vers 40 min : les couleurs sont mélangées</div><div class="arw">↓</div><div class="step">Conclusion : les protéines diffusent, la membrane est fluide</div></div><div class="bloc exemple"><div class="bloc-label">Correction par rapport au syllabus</div><p>Le syllabus inverse les deux observations. La bonne : <strong>séparées au début, mélangées ensuite</strong>.</p></div>`},
+{title: "Techniques : l’ultracentrifugation", content: `<div class="bloc cas"><div class="bloc-label">Situation pratique</div><p>Un tube de sang laissé au repos se sépare : globules rouges au fond, fine couche de globules blancs au-dessus. La centrifugation accélère ce tri.</p></div><div class="bloc theorie"><div class="bloc-label">La théorie</div><p>La sédimentation dépend de la masse, de la densité, de la forme et du milieu. Elle s’exprime en unités <strong>Svedberg (S)</strong>. Une ultracentrifugeuse atteint environ 80 000 tours/min et 500 000 g.</p></div><div class="flow"><div class="step">Homogénéiser en solution isotonique (ultrasons, détergent, piston)</div><div class="arw">↓</div><div class="step">Culot 1 (faible vitesse) : noyaux</div><div class="arw">↓</div><div class="step">Culot 2 : mitochondries, lysosomes, peroxysomes</div><div class="arw">↓</div><div class="step">Culot 3 : microsomes (débris de membranes)</div><div class="arw">↓</div><div class="step">Culot 4 (très grande vitesse) : ribosomes. Surnageant : cytosol</div></div><div class="tw"><table><tr><th>Différentielle</th><th>Sur gradient de densité</th></tr><tr><td>vitesses croissantes ; sépare selon la vitesse de sédimentation</td><td>saccharose ou chlorure de césium ; chaque constituant s’arrête à sa densité ; sépare mitochondries, lysosomes, peroxysomes</td></tr></table></div><div class="bloc exemple"><div class="bloc-label">Attention examen</div><p>Les S ne s’additionnent pas : 50S + 30S = <strong>70S</strong>.</p></div>`},
+{title: "Synthèse du cours", content: `<div class="bloc resume"><div class="bloc-label">À retenir</div><ul><li>Trois domaines ; deux plans cellulaires : procaryote et eucaryote.</li><li>Membrane : bicouche asymétrique et fluide.</li><li>Passif selon le gradient ; actif contre, avec énergie.</li><li>REG → Golgi → destination.</li><li>Mitochondrie : ATP. Lysosome : digestion. Peroxysome : H₂O₂.</li><li>Mitose : 2 cellules à 2n. Méiose : 4 cellules à n.</li><li>Bactérie : scissiparité ; conjugaison = échange de gènes.</li><li>Virus : ADN ou ARN, parasite obligatoire.</li></ul></div><div class="bloc exemple"><div class="bloc-label">Source et limites</div><p>Ce cours a été rédigé à partir des notes de cytologie (Prof. Wumba, 2020-2021) et complété par des connaissances générales, avec des corrections signalées. En cas de divergence à l’examen, demandez à votre enseignant et vérifiez dans un ouvrage de référence.</p></div>`},
+{title: "Quiz final", content: `<p>Répondez sans revenir en arrière, puis validez.</p><div class="quiz-container"><div id="quizQuestions"></div><button class="quiz-btn-submit" id="submitQuiz">Valider mes réponses</button><div class="quiz-result" id="quizResult"></div></div>`}
+];
+const questions = [
+ {
+  "text": "Qui a donné son nom à la cellule en observant du liège ?",
+  "options": [
+   "Theodor Schwann",
+   "Antoni van Leeuwenhoek",
+   "Robert Hooke",
+   "Rudolf Virchow"
+  ],
+  "correct": 2
+ },
+ {
+  "text": "Quel organite dériverait d’une protéobactérie ?",
+  "options": [
+   "L’appareil de Golgi",
+   "Le lysosome",
+   "Le noyau",
+   "La mitochondrie"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "Combien de gènes compte l’ADN mitochondrial humain ?",
+  "options": [
+   "13",
+   "37",
+   "1 200",
+   "46"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "Quels constituants se trouvent sur la face externe de la membrane plasmique ?",
+  "options": [
+   "Les protéines ancrées par l’acide myristique",
+   "Les ribosomes",
+   "Les motifs glucidiques",
+   "Les filaments d’actine"
+  ],
+  "correct": 2
+ },
+ {
+  "text": "Qu’est-ce qui rend une membrane plus fluide ?",
+  "options": [
+   "Une baisse de température",
+   "Des acides gras courts et insaturés",
+   "Des acides gras longs et saturés",
+   "Davantage de protéines"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "Des globules rouges placés en milieu hypotonique…",
+  "options": [
+   "ne changent pas",
+   "perdent leur eau",
+   "gonflent puis éclatent",
+   "se ratatinent"
+  ],
+  "correct": 2
+ },
+ {
+  "text": "La pompe Na⁺/K⁺ fait…",
+  "options": [
+   "entrer 3 Na⁺ et sortir 2 K⁺",
+   "passer les deux sans ATP",
+   "sortir 2 Na⁺ et entrer 3 K⁺",
+   "sortir 3 Na⁺ et entrer 2 K⁺"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "Quel collagène forme le réseau de la lame basale ?",
+  "options": [
+   "Aucun collagène",
+   "Type IV",
+   "Type II",
+   "Type I"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "Fibronectine fœtale présente à 30 semaines : cela évoque…",
+  "options": [
+   "une grossesse sûrement normale",
+   "une dystrophie musculaire",
+   "un risque d’accouchement prématuré",
+   "un groupe sanguin incompatible"
+  ],
+  "correct": 2
+ },
+ {
+  "text": "Quelle hormone agit sur un récepteur intracellulaire ?",
+  "options": [
+   "L’insuline",
+   "L’histamine",
+   "La FSH",
+   "Le cortisol"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "Qui produit la myéline dans le système nerveux périphérique ?",
+  "options": [
+   "La microglie",
+   "La cellule de Schwann",
+   "L’oligodendrocyte",
+   "L’astrocyte"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "Quelle cellule intestinale sécrète des peptides antimicrobiens ?",
+  "options": [
+   "Le réticulocyte",
+   "L’entérocyte",
+   "La cellule caliciforme",
+   "La cellule de Paneth"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "Où s’assemblent les sous-unités ribosomiques ?",
+  "options": [
+   "Dans la mitochondrie",
+   "Dans le lysosome",
+   "Dans le nucléole",
+   "Dans le Golgi"
+  ],
+  "correct": 2
+ },
+ {
+  "text": "Quel organite détoxifie et fabrique des lipides ?",
+  "options": [
+   "Le réticulum rugueux",
+   "Le centrosome",
+   "Le réticulum lisse",
+   "Le ribosome"
+  ],
+  "correct": 2
+ },
+ {
+  "text": "Les microtubules sont faits de…",
+  "options": [
+   "actine",
+   "flagelline",
+   "kératine",
+   "tubuline"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "En quelle phase l’ADN est-il répliqué ?",
+  "options": [
+   "S",
+   "G1",
+   "G2",
+   "M"
+  ],
+  "correct": 0
+ },
+ {
+  "text": "La méiose produit…",
+  "options": [
+   "4 cellules haploïdes",
+   "4 cellules diploïdes",
+   "2 cellules identiques",
+   "2 cellules haploïdes définitives"
+  ],
+  "correct": 0
+ },
+ {
+  "text": "Une bactérie Gram négatif possède…",
+  "options": [
+   "des acides téichoïques abondants",
+   "une membrane externe avec LPS",
+   "un peptidoglycane très épais",
+   "un noyau"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "Les plasmides sont…",
+  "options": [
+   "des réserves de glycogène",
+   "des ADN autonomes distincts du chromosome",
+   "des replis de la paroi",
+   "des ribosomes groupés"
+  ],
+  "correct": 1
+ },
+ {
+  "text": "Lequel est toujours vrai pour un virus ?",
+  "options": [
+   "Il a des ribosomes",
+   "Il possède une enveloppe",
+   "Il contient ADN et ARN ensemble",
+   "Il dépend d’une cellule hôte pour se multiplier"
+  ],
+  "correct": 3
+ },
+ {
+  "text": "Pour observer la surface en relief, on utilise…",
+  "options": [
+   "le microscope électronique à balayage",
+   "le contraste de phase",
+   "le microscope à transmission",
+   "l’ultracentrifugeuse"
+  ],
+  "correct": 0
+ },
+ {
+  "text": "Que montre l’expérience de Frye et Edidin ?",
+  "options": [
+   "L’ADN se réplique",
+   "Les protéines membranaires se déplacent latéralement",
+   "La cellule provient d’une cellule",
+   "Les lipides sont immobiles"
+  ],
+  "correct": 1
+ }
+];
+
+try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+        questions.forEach(function (q) {
+            if (!q.text) q.text = q.question || q.q || q.enonce || q.titre || "";
+            if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+            if (typeof q.correct === "undefined") {
+                if (typeof q.answer !== "undefined") q.correct = q.answer;
+                else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+            }
+        });
+    }
+} catch (e) {}
+
+let currentSlide = 0;
+let lastSearchTerm = "", searchResults = [], currentResultIdx = -1;
+const contentDiv = document.getElementById('content');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const slideCounterSpan = document.getElementById('slideCounter');
+const progressFill = document.getElementById('progressFill');
+const counterSpan = document.getElementById('counter');
+const searchInput = document.getElementById('searchInput');
+const searchBtn = document.getElementById('searchBtn');
+const searchNav = document.getElementById('searchNav');
+const prevResultBtn = document.getElementById('prevResultBtn');
+const nextResultBtn = document.getElementById('nextResultBtn');
+const resultCounterSpan = document.getElementById('resultCounter');
+const pageTitle = document.getElementById('pageTitle');
+pageTitle.textContent = "STUDIA · " + COURSE_TITLE;
+document.title = "STUDIA — " + COURSE_TITLE;
+
+function getTextFromHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+function searchSlides(term) {
+    if (!term.trim() || slides.length === 0) return [];
+    const l = term.toLowerCase();
+    const r = [];
+    slides.forEach((s, i) => { if (s.title.toLowerCase().includes(l) || getTextFromHtml(s.content).toLowerCase().includes(l)) r.push(i); });
+    return r;
+}
+function highlightInCurrentSlide(term) {
+    if (!term) return;
+    const sc = document.querySelector('.slide-content');
+    if (!sc) return;
+    const regex = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", 'gi');
+    const walker = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null, false);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let n of nodes) {
+        if (n.nodeValue && regex.test(n.nodeValue)) {
+            const sp = document.createElement('span');
+            sp.innerHTML = n.nodeValue.replace(regex, '<span style="background:#fff59d;padding:1px 3px;border-radius:2px;">$1</span>');
+            n.parentNode.replaceChild(sp, n);
+        }
+    }
+}
+function renderEmptyState() {
+    contentDiv.innerHTML = '<div class="empty-state"><div class="icon">·</div><span class="tag">Bientôt disponible</span><h2>' + COURSE_TITLE + '</h2><p>Ce cours est en préparation. Le contenu sera ajouté prochainement.</p></div>';
+    slideCounterSpan.textContent = '0/0';
+    progressFill.style.width = '0%';
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    counterSpan.textContent = '—';
+}
+
+function renderQuiz() {
+    const qc = document.getElementById('quizQuestions');
+    if (!qc) return;
+    if (typeof questions === 'undefined' || questions.length === 0) {
+        qc.innerHTML = '<p style="color:#666;font-style:italic;">Quiz bientot disponible.</p>';
+        return;
+    }
+    let html = '';
+    questions.forEach((q, i) => {
+        html += '<div class="quiz-question"><p>' + (i+1) + '. ' + q.text + '</p>';
+        q.options.forEach((o, k) => {
+            html += '<label><input type="radio" name="q' + i + '" value="' + k + '"> ' + o + '</label>';
+        });
+        html += '</div>';
+    });
+    qc.innerHTML = html;
+    const submitBtn = document.getElementById('submitQuiz');
+    if (submitBtn) {
+        submitBtn.onclick = () => {
+            let score = 0;
+            questions.forEach((q, i) => {
+                const s = document.querySelector('input[name="q' + i + '"]:checked');
+                if (s && parseInt(s.value) === q.correct) score++;
+            });
+            const pct = Math.round(score/questions.length*100);
+            document.getElementById('quizResult').innerHTML =
+                '<div style="background:var(--bg2);padding:16px;border-radius:10px;margin-top:14px;">' +
+                '<strong>Score : ' + score + '/' + questions.length + ' (' + pct + '%)</strong></div>';
+        };
+    }
+}
+
+function renderSlide(index, keepHighlight) {
+    if (keepHighlight === undefined) keepHighlight = true;
+    if (slides.length === 0) { renderEmptyState(); return; }
+    contentDiv.innerHTML = '<div class="slide active"><h2 class="slide-title">' + slides[index].title + '</h2><div class="slide-content">' + slides[index].content + '</div></div>';
+    slideCounterSpan.textContent = (index+1) + '/' + slides.length;
+    progressFill.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length-1);
+    counterSpan.textContent = 'Leçon ' + (index+1) + ' / ' + slides.length;
+    if (index === slides.length - 1) renderQuiz();
+    contentDiv.scrollTop = 0;
+    if (keepHighlight && lastSearchTerm) highlightInCurrentSlide(lastSearchTerm);
+}
+function updateResultDisplay() {
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    searchNav.style.display = 'flex';
+    resultCounterSpan.textContent = (currentResultIdx+1) + '/' + searchResults.length;
+}
+function goToResult(idx) {
+    if (idx < 0 || idx >= searchResults.length) return;
+    currentResultIdx = idx;
+    currentSlide = searchResults[currentResultIdx];
+    renderSlide(currentSlide, true);
+    updateResultDisplay();
+}
+function performSearch() {
+    if (slides.length === 0) return;
+    const term = searchInput.value.trim();
+    if (!term) return;
+    lastSearchTerm = term;
+    searchResults = searchSlides(term);
+    if (searchResults.length === 0) { searchNav.style.display = 'none'; return; }
+    currentResultIdx = 0;
+    goToResult(0);
+}
+function nextResult() { if (searchResults.length) goToResult((currentResultIdx+1) % searchResults.length); }
+function prevResult() { if (searchResults.length) goToResult((currentResultIdx-1+searchResults.length) % searchResults.length); }
+function nextSlide() { if (slides.length && currentSlide < slides.length-1) { currentSlide++; renderSlide(currentSlide, true); } }
+function prevSlide() { if (slides.length && currentSlide > 0) { currentSlide--; renderSlide(currentSlide, true); } }
+prevBtn.onclick = prevSlide;
+nextBtn.onclick = nextSlide;
+searchBtn.onclick = performSearch;
+prevResultBtn.onclick = prevResult;
+nextResultBtn.onclick = nextResult;
+searchInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') performSearch(); });
+renderSlide(0, false);
+</script>
+
+
+<!-- ECOLIA_AUDIO_PLAYER_START -->
+<style>
+  #ecolia-audio-btn, #ecolia-dl-btn {
+    width: 30px; height: 30px; min-width: 30px; padding: 0; margin: 0 4px 0 0;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  #ecolia-audio-btn { border: none; background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-dl-btn { border: 1.5px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb); }
+  #ecolia-dl-btn.ecolia-full { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-btn.ecolia-fixed { position: fixed; top: 8px; left: 8px; z-index: 2147483000; }
+  #ecolia-audio-btn:active, #ecolia-dl-btn:active { transform: scale(.92); }
+  #ecolia-audio-btn svg, #ecolia-dl-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  #ecolia-audio-btn.ecolia-off, #ecolia-dl-btn.ecolia-off { display: none; }
+  #ecolia-audio-banner {
+    display: none; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+    padding: 8px 14px; font-size: .82rem; line-height: 1.35;
+    background: var(--soft, #eef3fb); color: var(--p1, #123); border-bottom: 1px solid var(--bd, #c9d6ea);
+  }
+  #ecolia-audio-banner.on { display: flex; }
+  #ecolia-audio-banner .eab-txt { flex: 1 1 180px; }
+  #ecolia-audio-banner .eab-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ecolia-audio-banner button {
+    border: 1px solid var(--p2, #2563eb); background: #fff; color: var(--p2, #2563eb);
+    border-radius: 16px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
+  }
+  #ecolia-audio-banner button.pri { background: var(--p2, #2563eb); color: #fff; }
+  #ecolia-audio-banner .eab-bar { display: none; flex-basis: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--bd, #c9d6ea); }
+  #ecolia-audio-banner .eab-bar i { display: block; height: 100%; width: 0; background: var(--p2, #2563eb); transition: width .2s; }
+</style>
+<script>
+(function () {
+  var CFG = {"code":"Cytologie","base":"audio_files/","available":[],"count":0,"sizeMo":0,"sizes":{},"fallback":{}};
+  var CACHE = "ecolia-cours-v1";
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  var DL = '<svg viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2V3zM5 19h14v2H5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+  try {
+    if (typeof questions !== "undefined" && questions && questions.forEach) {
+      questions.forEach(function (q) {
+        if (!q.options) q.options = q.opts || q.choices || q.choix || q.reponses || q.propositions || [];
+        if (q.text === undefined) q.text = q.question || q.q || q.enonce || q.titre || "";
+        if (typeof q.correct === "undefined") {
+          if (typeof q.answer !== "undefined") q.correct = q.answer;
+          else if (typeof q.reponse !== "undefined") q.correct = q.reponse;
+        }
+      });
+    }
+  } catch (e) {}
+  var synth = window.speechSynthesis || null;
+  var HAS_CACHE = !!(window.caches && window.caches.open);
+  var NATIVE = false;
+  try { NATIVE = !!(window.CoursInterface && typeof CoursInterface.exists === "function" && typeof CoursInterface.download === "function" && location.origin === "https://app.local"); } catch (e) {}
+  var LATER = "ecolia_audio_later_" + CFG.code;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function init() {
+    if (document.getElementById("ecolia-audio-btn")) return;
+    var btn = document.createElement("button");
+    btn.id = "ecolia-audio-btn"; btn.type = "button"; btn.className = "ecolia-off";
+    btn.setAttribute("aria-label", "Écouter la leçon"); btn.innerHTML = PLAY;
+    var dlBtn = document.createElement("button");
+    dlBtn.id = "ecolia-dl-btn"; dlBtn.type = "button"; dlBtn.className = "ecolia-off";
+    dlBtn.innerHTML = DL;
+    var host = document.querySelector(".header-right");
+    if (host) { host.insertBefore(dlBtn, host.firstChild); host.insertBefore(btn, dlBtn); }
+    else { btn.className += " ecolia-fixed"; document.body.appendChild(btn); }
+    var banner = document.createElement("div");
+    banner.id = "ecolia-audio-banner";
+    banner.innerHTML = '<span class="eab-txt"></span><span class="eab-act"></span><div class="eab-bar"><i></i></div>';
+    var content = document.getElementById("content");
+    if (content && content.parentNode) content.parentNode.insertBefore(banner, content);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    var txtEl = banner.querySelector(".eab-txt"), actEl = banner.querySelector(".eab-act");
+    var barEl = banner.querySelector(".eab-bar"), barI = barEl.firstChild;
+    var audio = new Audio();
+    audio.preload = "auto";
+    var st = { idx: -1, auto: false, advancing: false, mode: null, speaking: false, token: 0, chunks: [], ci: 0, blobUrl: null, playTok: 0 };
+    var dl = { state: "none", cached: 0, busy: false, cancel: false };
+    var bnMode = null, hideTimer = null;
+    if (synth && synth.getVoices) { try { synth.getVoices(); } catch (e) {} }
+    function cur() { try { if (typeof currentSlide === "number") return currentSlide; } catch (e) {} return 0; }
+    function hasMp3(i) { return CFG.available.indexOf(i + 1) !== -1; }
+    function fb(i) { return CFG.fallback && CFG.fallback[String(i + 1)]; }
+    function hasAudio(i) { return hasMp3(i) || (!!synth && !!fb(i)); }
+    function urlN(n) {
+      var b = CFG.base;
+      if (NATIVE && !/^https?:/i.test(b)) b = "https://ecolia-course.github.io/" + b.replace(/^(\.\.\/|\.\/)+/, "");
+      return new URL(b + nameN(n), location.href).href;
+    }
+    function setIcon(playing) { btn.innerHTML = playing ? PAUSE : PLAY; }
+    function isPlaying() { return st.mode === "mp3" ? !audio.paused : (st.mode === "tts" && st.speaking); }
+    function mo() { return "≈ " + CFG.sizeMo + " Mo"; }
+    function nameN(n) { return "audio_" + CFG.code + "_" + n + ".mp3"; }
+    function nativeStore() {
+      var okKey = "ecolia_audio_ok_" + CFG.code;
+      function readOk() { try { return JSON.parse(lsGet(okKey) || "[]"); } catch (e) { return []; } }
+      function writeOk(a) { lsSet(okKey, JSON.stringify(a)); }
+      function exists(n) { try { return !!CoursInterface.exists(nameN(n)); } catch (e) { return false; } }
+      function local(n) { return location.origin + "/cours/" + nameN(n); }
+      function verify(n) {
+        return fetch(local(n), { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          var exp = CFG.sizes && CFG.sizes[String(n)];
+          return (b.size > 2000 && (!exp || b.size === exp)) ? b : null;
+        }).catch(function () { return null; });
+      }
+      return {
+        list: function () { var ok = readOk().filter(exists); writeOk(ok); return Promise.resolve(ok); },
+        get: function (n) { return exists(n) ? verify(n) : Promise.resolve(null); },
+        put: function (n) {
+          return new Promise(function (res, rej) {
+            try { CoursInterface.download(urlN(n), nameN(n)); } catch (e) { return rej(e); }
+            var t0 = Date.now();
+            function next() { if (Date.now() - t0 > 120000) rej(new Error("délai dépassé")); else setTimeout(poll, 800); }
+            function poll() {
+              if (!exists(n)) return next();
+              verify(n).then(function (b) {
+                if (!b) return next();
+                var ok = readOk(); if (ok.indexOf(n) < 0) ok.push(n); writeOk(ok); res();
+              });
+            }
+            setTimeout(poll, 800);
+          });
+        },
+        del: function (n) { try { CoursInterface.delete(nameN(n)); } catch (e) {} writeOk(readOk().filter(function (x) { return x !== n; })); return Promise.resolve(); }
+      };
+    }
+    function cacheStore() {
+      return {
+        list: function () {
+          return caches.open(CACHE).then(function (c) {
+            return Promise.all(CFG.available.map(function (n) {
+              return c.match(urlN(n)).then(function (r) {
+                if (!r) return 0;
+                if ((r.headers.get("content-type") || "").indexOf("audio") !== 0) { c.delete(urlN(n)); return 0; }
+                return n;
+              });
+            }));
+          }).then(function (a) { return a.filter(Boolean); });
+        },
+        get: function (n) { return caches.open(CACHE).then(function (c) { return c.match(urlN(n)); }).then(function (r) { return r ? r.blob() : null; }).then(function (b) { return b && b.size > 2000 ? b : null; }); },
+        put: function (n) {
+          var u = urlN(n);
+          return fetch(u, { cache: "no-store" }).then(function (r) {
+            if (!r.ok || r.status !== 200) throw new Error("HTTP " + r.status);
+            return r.blob();
+          }).then(function (b) {
+            if (b.size < 2000 || (b.type && b.type.indexOf("audio") !== 0 && b.type.indexOf("octet") < 0)) throw new Error("fichier invalide");
+            return caches.open(CACHE).then(function (c) { return c.put(u, new Response(b, { headers: { "Content-Type": "audio/mpeg" } })); });
+          });
+        },
+        del: function (n) { return caches.open(CACHE).then(function (c) { return c.delete(urlN(n)); }); }
+      };
+    }
+    var store = NATIVE ? nativeStore() : (HAS_CACHE ? cacheStore() : null);
+    function showBanner(mode, text, buttons, pct) {
+      clearTimeout(hideTimer); bnMode = mode; txtEl.textContent = text; actEl.innerHTML = "";
+      (buttons || []).forEach(function (b) {
+        var e = document.createElement("button");
+        e.type = "button"; e.textContent = b.label; if (b.pri) e.className = "pri";
+        e.addEventListener("click", function (ev) { ev.stopPropagation(); b.fn(); });
+        actEl.appendChild(e);
+      });
+      if (typeof pct === "number") { barEl.style.display = "block"; barI.style.width = pct + "%"; } else barEl.style.display = "none";
+      banner.classList.add("on");
+    }
+    function hideBanner() { clearTimeout(hideTimer); bnMode = null; banner.classList.remove("on"); }
+    function flash(text) { showBanner("info", text, []); hideTimer = setTimeout(hideBanner, 4000); }
+    function refreshUI() {
+      var show = !!store && CFG.available.length > 0;
+      dlBtn.classList.toggle("ecolia-off", !show);
+      dlBtn.classList.toggle("ecolia-full", dl.state === "full");
+      dlBtn.innerHTML = dl.state === "full" ? OK : DL;
+      dlBtn.setAttribute("aria-label", dl.state === "full" ? "Audios téléchargés : supprimer" : "Télécharger les audios");
+      dlBtn.title = dlBtn.getAttribute("aria-label");
+    }
+    function refreshCacheState(done) {
+      if (!store) { dl.state = "none"; refreshUI(); if (done) done(); return; }
+      store.list().then(function (ok) {
+        dl.cached = ok.length;
+        dl.state = dl.cached === 0 ? "none" : (dl.cached >= CFG.available.length ? "full" : "partial");
+      }).catch(function () { dl.state = "none"; }).then(function () { refreshUI(); if (done) done(); });
+    }
+    function askDownload(fromInvite) {
+      var left = CFG.available.length - dl.cached;
+      var txt = dl.state === "partial" ? "Il reste " + left + " audio(s) à télécharger pour écouter ce cours sans internet." : "🔊 Télécharger les audios de ce cours (" + mo() + ") pour les écouter sans internet ? Wi-Fi recommandé.";
+      showBanner(fromInvite ? "invite" : "confirm", txt, [
+        { label: fromInvite ? "Plus tard" : "Annuler", fn: function () { if (fromInvite) lsSet(LATER, "1"); hideBanner(); } },
+        { label: "Télécharger", pri: true, fn: startDownload }
+      ]);
+    }
+    function askDelete() {
+      showBanner("confirm", "Supprimer les audios téléchargés de ce cours (" + mo() + ") ? Vous pourrez toujours les écouter en ligne.", [
+        { label: "Annuler", fn: hideBanner }, { label: "Supprimer", pri: true, fn: doDelete }
+      ]);
+    }
+    function startDownload() {
+      if (dl.busy || !store) return;
+      dl.busy = true; dl.cancel = false;
+      var total = CFG.available.length, done = 0, quota = false, fails = 0, todo = [];
+      store.list().then(function (have) {
+        CFG.available.forEach(function (n) { if (have.indexOf(n) < 0) todo.push(n); });
+        done = total - todo.length;
+        function paint() {
+          var msg = "Téléchargement des audios : " + done + " / " + total;
+          if (bnMode === "progress") { txtEl.textContent = msg; barI.style.width = Math.round(done / total * 100) + "%"; }
+          else { showBanner("progress", msg, [{ label: "Annuler", fn: function () { dl.cancel = true; } }], Math.round(done / total * 100)); }
+        }
+        paint();
+        function worker() {
+          if (dl.cancel || quota || !todo.length) return Promise.resolve();
+          var n = todo.shift();
+          return store.put(n).then(function () { done++; paint(); }).catch(function (e) {
+            if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message)))) quota = true;
+            fails++;
+          }).then(worker);
+        }
+        return Promise.all([worker(), worker()]);
+      }).catch(function () { fails++; }).then(function () {
+        dl.busy = false;
+        refreshCacheState(function () {
+          if (dl.state === "full") flash("✓ Audios téléchargés : le cours se lit maintenant sans internet.");
+          else if (dl.cancel) flash("Téléchargement interrompu (" + dl.cached + " / " + total + "). Vous pourrez reprendre plus tard.");
+          else showBanner("error", quota ? "Espace insuffisant sur l'appareil. Libérez de la place puis réessayez." : "Certains audios n'ont pas pu être téléchargés (connexion ?).", [
+            { label: "Fermer", fn: hideBanner }, { label: "Réessayer", pri: true, fn: startDownload }
+          ]);
+        });
+      });
+    }
+    function doDelete() {
+      if (!store) return;
+      Promise.all(CFG.available.map(function (n) { return store.del(n); })).catch(function () {}).then(function () {
+        lsDel(LATER); refreshCacheState(function () { flash("Audios supprimés de cet appareil."); });
+      });
+    }
+    dlBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (dl.busy) return;
+      if (dl.state === "full") askDelete(); else askDownload(false);
+    });
+    function pickVoice(lang) {
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      var pre = lang === "en" ? "en" : "fr", best = null;
+      for (var k = 0; k < vs.length; k++) {
+        var v = vs[k];
+        if ((v.lang || "").toLowerCase().indexOf(pre) !== 0) continue;
+        if (!best || (v.localService && !best.localService)) best = v;
+      }
+      return best;
+    }
+    function hardSplit(text, max) {
+      var out = [];
+      while (text.length > max) {
+        var cut = text.lastIndexOf(" ", max);
+        if (cut < 40) cut = max;
+        out.push(text.slice(0, cut)); text = text.slice(cut).replace(/^\s+/, "");
+      }
+      if (text) out.push(text);
+      return out;
+    }
+    function buildChunks(segs) {
+      var out = [];
+      segs.forEach(function (s) {
+        var cur2 = "", parts = s[1].match(/[^.!?;:]+[.!?;:]*\s*/g) || [s[1]];
+        parts.forEach(function (p) {
+          if (cur2 && (cur2 + p).length > 160) { out.push({ lang: s[0], text: cur2.trim() }); cur2 = p; }
+          else cur2 += p;
+        });
+        if (cur2.trim()) out.push({ lang: s[0], text: cur2.trim() });
+      });
+      var res = [];
+      out.forEach(function (c) { hardSplit(c.text, 190).forEach(function (t) { res.push({ lang: c.lang, text: t }); }); });
+      return res;
+    }
+    function speakFrom(tk) {
+      if (tk !== st.token) return;
+      if (st.ci >= st.chunks.length) {
+        st.speaking = false; st.mode = null; st.ci = 0; setIcon(false);
+        if (st.auto) goNext();
+        return;
+      }
+      var c = st.chunks[st.ci];
+      var u = new SpeechSynthesisUtterance(c.text);
+      u.lang = c.lang === "en" ? "en-US" : "fr-FR";
+      var v = pickVoice(c.lang);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = function () { if (tk !== st.token) return; st.ci++; speakFrom(tk); };
+      u.onerror = function () { if (tk !== st.token) return; st.speaking = false; setIcon(false); st.auto = false; };
+      synth.speak(u);
+    }
+    function startTts(from) {
+      st.token++;
+      var tk = st.token;
+      st.mode = "tts"; st.speaking = true; st.ci = from || 0; setIcon(true);
+      var busy = false;
+      try { busy = synth.speaking || synth.pending; synth.cancel(); } catch (e) {}
+      if (busy) setTimeout(function () { speakFrom(tk); }, 120);
+      else speakFrom(tk);
+    }
+    function playVoice() {
+      if (!(synth && fb(st.idx))) { st.auto = false; return false; }
+      if (!st.chunks.length) st.chunks = buildChunks(fb(st.idx));
+      startTts(st.ci);
+      return true;
+    }
+    function freeBlob() { if (st.blobUrl) { try { URL.revokeObjectURL(st.blobUrl); } catch (e) {} st.blobUrl = null; } }
+    function stopAll() {
+      st.playTok++;
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      st.token++;
+      try { if (synth) synth.cancel(); } catch (e) {}
+      st.speaking = false; st.mode = null; st.chunks = []; st.ci = 0;
+      setIcon(false);
+    }
+    function pauseNow() {
+      if (st.mode === "mp3") audio.pause();
+      else if (st.mode === "tts") {
+        st.token++;
+        try { synth.cancel(); } catch (e) {}
+        st.speaking = false; setIcon(false);
+      }
+    }
+    function startAudio(src, tok) {
+      if (tok !== st.playTok) return;
+      if (audio.getAttribute("data-src") !== src) { audio.setAttribute("data-src", src); audio.src = src; }
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) {
+        console.warn("ECOLIA audio :", err);
+        if (tok !== st.playTok) return;
+        if (!(err && err.name === "NotAllowedError") && playVoice()) return;
+        setIcon(false); st.auto = false;
+      });
+    }
+    function playCurrent() {
+      var i = st.idx;
+      if (hasMp3(i)) {
+        var tok = ++st.playTok, u = urlN(i + 1);
+        st.mode = "mp3";
+        if (!navigator.onLine && dl.state === "none") { st.mode = null; if (playVoice()) return; }
+        if (store && dl.state !== "none") {
+          store.get(i + 1).then(function (b) {
+            if (tok !== st.playTok) return;
+            if (b) { freeBlob(); st.blobUrl = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); startAudio(st.blobUrl, tok); }
+            else startAudio(u, tok);
+          }).catch(function () { startAudio(u, tok); });
+        } else startAudio(u, tok);
+      } else if (!playVoice()) {
+        st.auto = false;
+      }
+    }
+    function onSlideChange(i) {
+      var wasAdvancing = st.advancing;
+      st.advancing = false; st.idx = i;
+      btn.classList.toggle("ecolia-off", !hasAudio(i));
+      stopAll(); audio.removeAttribute("data-src"); freeBlob();
+      if (bnMode === "invite" && i !== 0) hideBanner();
+      if (wasAdvancing && st.auto) setTimeout(playCurrent, 500);
+      else st.auto = false;
+    }
+    function goNext() {
+      if (st.idx + 1 >= CFG.count) { st.auto = false; return; }
+      st.advancing = true;
+      if (typeof nextSlide === "function") nextSlide();
+      else { var nb = document.getElementById("nextBtn"); if (nb) nb.click(); }
+      setTimeout(function () { st.advancing = false; }, 4000);
+    }
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var i = cur();
+      if (i !== st.idx) onSlideChange(i);
+      if (isPlaying()) { st.auto = false; pauseNow(); }
+      else { st.auto = true; playCurrent(); }
+    });
+    audio.addEventListener("play", function () { setIcon(true); });
+    audio.addEventListener("pause", function () { if (st.mode === "mp3") setIcon(false); });
+    audio.addEventListener("error", function () { if (st.mode === "mp3" && playVoice()) return; setIcon(false); st.auto = false; });
+    audio.addEventListener("ended", function () { setIcon(false); if (st.auto) goNext(); });
+    window.addEventListener("pagehide", function () { stopAll(); freeBlob(); });
+    refreshCacheState(function () {
+      if (store && CFG.available.length && dl.state !== "full" && navigator.onLine && cur() === 0 && !lsGet(LATER)) askDownload(true);
+    });
+    st.idx = -1;
+    setInterval(function () { var i = cur(); if (i !== st.idx) onSlideChange(i); }, 250);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+<!-- ECOLIA_AUDIO_PLAYER_END -->
+</body>
+</html>
